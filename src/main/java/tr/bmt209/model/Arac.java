@@ -1,5 +1,9 @@
 package tr.bmt209.model;
 import java.math.BigDecimal;
+import java.time.Year;
+import tr.bmt209.exception.GecersizAracException;
+
+import javax.crypto.spec.GCMParameterSpec;
 
 public abstract class Arac implements Comparable<Arac> {
     //Tüm sınıfların atasınıfı olacak
@@ -12,12 +16,15 @@ public abstract class Arac implements Comparable<Arac> {
 
     protected Arac(long aracId, String marka, String model,
                    int modelYili,int kilometre, BigDecimal piyasaDegeri) {
+        if(aracId <= 0) {
+            throw new GecersizAracException("Geçersiz araç IDsi");
+        }
         this.aracId = aracId;
-        this.marka = marka;
-        this.model = model;
-        this.modelYili = modelYili;
-        this.kilometre = kilometre;
-        this.piyasaDegeri = piyasaDegeri;
+        setMarka(marka);
+        setModel(model);
+        setModelYili(modelYili);
+        setKilometre(kilometre);
+        setPiyasaDegeri(piyasaDegeri);
     }
     protected Arac(long aracId,String marka,String model,
                    int modelYili,BigDecimal piyasaDegeri) {
@@ -45,19 +52,35 @@ public abstract class Arac implements Comparable<Arac> {
     public BigDecimal getPiyasaDegeri() {
         return piyasaDegeri;
     }
-    public void setMarka(String marka) {
+    public final void setMarka(String marka) {
+        if (marka == null ||marka.isBlank()) {
+            throw new GecersizAracException("Marka boş olamaz");
+
+        }
         this.marka = marka;
     }
-    public void setModel(String model) {
+    public final void setModel(String model) {
+        if (model == null ||model.isBlank()) {
+            throw new GecersizAracException("Model boş olamaz");
+        }
         this.model = model;
     }
-    public void setModelYili(int modelYili) {
+    public final void setModelYili(Integer modelYili) {
+        if (modelYili < 1886 || modelYili >= Year.now().getValue()+1|| modelYili == null) {
+            throw new GecersizAracException("Geçersiz model yılı");
+        }
         this.modelYili = modelYili;
     }
-    public void setKilometre(int kilometre) {
+    public final void setKilometre(Integer kilometre) {
+        if(kilometre == null||kilometre<0) {
+            throw new GecersizAracException("Kilometre en az 0 olabilir");
+        }
         this.kilometre = kilometre;
     }
-    public void setPiyasaDegeri(BigDecimal piyasaDegeri) {
+    public final void setPiyasaDegeri(BigDecimal piyasaDegeri) {
+        if (piyasaDegeri == null||piyasaDegeri.signum()<=0) {
+            throw new GecersizAracException("Geçersiz piyasa değeri");
+        }
         this.piyasaDegeri = piyasaDegeri;
     }
     @Override
