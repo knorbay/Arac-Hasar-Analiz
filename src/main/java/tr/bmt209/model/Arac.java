@@ -11,17 +11,17 @@ public abstract class Arac implements Comparable<Arac> {
     private BigDecimal piyasaDegeri;
 
     protected Arac(long aracId, String marka, String model,
-                   int modelYili,int kilometre, BigDecimal piyasadegeri) {
+                   int modelYili,int kilometre, BigDecimal piyasaDegeri) {
         this.aracId = aracId;
         this.marka = marka;
         this.model = model;
         this.modelYili = modelYili;
         this.kilometre = kilometre;
-        this.piyasaDegeri = piyasadegeri;
+        this.piyasaDegeri = piyasaDegeri;
     }
     protected Arac(long aracId,String marka,String model,
-                   int modelYili,BigDecimal piyasadegeri) {
-        this(aracId, marka, model,modelYili,0,piyasadegeri);
+                   int modelYili,BigDecimal piyasaDegeri) {
+        this(aracId, marka, model,modelYili,0,piyasaDegeri);
     }
     public abstract String aracTuru();
 
@@ -57,8 +57,8 @@ public abstract class Arac implements Comparable<Arac> {
     public void setKilometre(int kilometre) {
         this.kilometre = kilometre;
     }
-    public void setPiyasaDegeri(BigDecimal piyasadegeri) {
-        this.piyasaDegeri = piyasadegeri;
+    public void setPiyasaDegeri(BigDecimal piyasaDegeri) {
+        this.piyasaDegeri = piyasaDegeri;
     }
     @Override
     public int compareTo(Arac arac) {
@@ -77,10 +77,10 @@ public abstract class Arac implements Comparable<Arac> {
     @Override
     public String toString() {
         return "Araç ID: " + aracId +
-                ", Marka: " + marka
-                + ", Model: " + model+
-                ", Model Yılı;"+modelYili+
-                ", Kilometre"+kilometre+
+                ", Marka: " + marka+
+                ", Model: " + model+
+                ", Model Yılı: "+modelYili+
+                ", Kilometre: "+kilometre+"km"+
                 ", Piyasadegeri: "+piyasaDegeri+"TL";
 
     }
