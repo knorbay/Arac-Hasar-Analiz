@@ -64,7 +64,12 @@ class KayitMerkeziTest {
         araclar.sort(new KilometreComparator());
         assertEquals(2L,araclar.get(0).getAracId());
         assertEquals(1L,araclar.get(1).getAracId());
-
     }
+    @Test
+    void nullModelYiliTesti(){
+        Arac arac = aracOlustur(1001L,20000,"1500000");
+        assertThrows(GecersizAracException.class, () ->arac.setModelYili(null));
+    }//son testin kapanış parantezi
+}//Sınıf kapanış parantezi
 
-}
+

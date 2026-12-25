@@ -3,7 +3,6 @@ import java.math.BigDecimal;
 import java.time.Year;
 import tr.bmt209.exception.GecersizAracException;
 
-import javax.crypto.spec.GCMParameterSpec;
 
 public abstract class Arac implements Comparable<Arac> {
     //Tüm sınıfların atasınıfı olacak
@@ -66,7 +65,7 @@ public abstract class Arac implements Comparable<Arac> {
         this.model = model;
     }
     public final void setModelYili(Integer modelYili) {
-        if (modelYili < 1886 || modelYili >= Year.now().getValue()+1|| modelYili == null) {
+        if (modelYili==null||modelYili < 1886 || modelYili > Year.now().getValue()) {
             throw new GecersizAracException("Geçersiz model yılı");
         }
         this.modelYili = modelYili;
