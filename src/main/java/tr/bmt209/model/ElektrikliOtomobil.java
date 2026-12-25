@@ -1,5 +1,6 @@
 package tr.bmt209.model;
 import java.math.BigDecimal;
+import tr.bmt209.exception.GecersizAracException;
 public class ElektrikliOtomobil extends Otomobil{
     private double bataryaKapasitesi;
     private double bataryaSagligi;
@@ -16,27 +17,37 @@ public class ElektrikliOtomobil extends Otomobil{
                 piyasaDegeri,kapiSayisi,koltukSayisi,kasaTipi,
                 otomatikVites
         );
-        this.bataryaKapasitesi = bataryaKapasitesi;
-        this.bataryaSagligi = bataryaSagligi;
-        this.enerjiTuketimi = enerjiTuketimi;
+        setBataryaKapasitesi(bataryaKapasitesi);
+        setBataryaSagligi(bataryaSagligi);
+        setEnerjiTuketimi(enerjiTuketimi);
         this.hizliSarjDestegi = hizliSarjDestegi;
     }
     public double getBataryaKapasitesi() {
         return bataryaKapasitesi;
     }
-    public void setBataryaKapasitesi(double bataryaKapasitesi) {
+    public final void setBataryaKapasitesi(double bataryaKapasitesi) {
+        if (!Double.isFinite(bataryaKapasitesi)||bataryaKapasitesi <= 0) {
+            throw new GecersizAracException("Geçersiz batarya kapasitesi");
+        }
         this.bataryaKapasitesi = bataryaKapasitesi;
     }
     public double getBataryaSagligi() {
         return bataryaSagligi;
     }
-    public void setBataryaSagligi(double bataryaSagligi) {
+    public final void setBataryaSagligi(double bataryaSagligi) {
+        if(!Double.isFinite(bataryaSagligi)||bataryaSagligi < 0||bataryaSagligi>100) {
+            throw new GecersizAracException("Geçersiz batarya sağlığı");
+        }
         this.bataryaSagligi = bataryaSagligi;
     }
     public double getEnerjiTuketimi() {
+
         return enerjiTuketimi;
     }
-    public void setEnerjiTuketimi(double enerjiTuketimi) {
+    public final void setEnerjiTuketimi(double enerjiTuketimi) {
+        if(!Double.isFinite(enerjiTuketimi)||enerjiTuketimi<=0) {
+            throw new GecersizAracException("Geçersiz enerji tüketimi");
+        }
         this.enerjiTuketimi = enerjiTuketimi;
     }
 

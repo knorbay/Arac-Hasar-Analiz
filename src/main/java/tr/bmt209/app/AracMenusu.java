@@ -43,20 +43,21 @@ public class AracMenusu {
         }
     }
     private Arac aracBilgileriniAl(long id){
-        System.out.println("1-içten Yanmalı Otomobil");
-        System.out.println("2-Elektrikli Otomobil");
-        System.out.println("3-Suv/Arazi Aracı");
-
-        int tur = tamSayiOku("Araç türü: ");
-        if(tur <1 || tur > 3){
-            throw new GecersizAracException("Geçersiz arç türü.");
+        AracTuru[] turler = AracTuru.values();
+        for(int i = 0; i < turler.length; i++){
+            System.out.println((i+1)+"-"+turler[i]);
         }
+        int secim = tamSayiOku("Araç türü: " );
+        if(secim<1||secim>turler.length){
+            throw new GecersizAracException("Geçersiz araç türü");
+        }
+        AracTuru tur = turler[secim-1];
         String marka = oku("Marka: ");
         String model = oku("Model: ");
         int yil = tamSayiOku("Model yılı: ");
         int km = tamSayiOku("Kilometre: ");
-        BigDecimal fiyat = new BigDecimal(oku("Fiyat: "));
-        if(tur==3){
+        BigDecimal fiyat = new BigDecimal(oku("Fiyat: ").replace(",","."));
+        if(tur==AracTuru.SUV_ARAZI){
             return new SuvAraziAraci(id,marka,model,yil,km,fiyat,
                     evetMi("Dört çeker mi?(E/H)"),
                     ondalikliOKu("Yerden yükseklik(cm): "),
@@ -67,7 +68,7 @@ public class AracMenusu {
         int koltuk = tamSayiOku("Koltuk sayısı: ");
         String kasa =  oku("Kasa tipi: ");
         boolean otomatik = evetMi("Otomatik vite mi?(E/H): ");
-        if(tur==1){
+        if(tur==AracTuru.ICTEN_YANMALI){
             return new IctenYanmaliOtomobil(id,marka,model,yil,km,fiyat,
                     kapi,koltuk,kasa,otomatik,
                     tamSayiOku("Motor hacmi(cc): "),
