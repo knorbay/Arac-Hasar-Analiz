@@ -1,0 +1,165 @@
+package tr.bmt209.app;
+import tr.bmt209.model.*;
+import tr.bmt209.repository.KayitMerkezi;
+import tr.bmt209.exception.GecersizAracException;
+import tr.bmt209.util.*;
+import java.math.BigDecimal;
+import java.util.*;
+
+public class AracMenusu {
+    private final Scanner scanner;
+    private final KayitMerkezi merkez;
+    public AracMenusu(Scanner scanner){
+        this.scanner = scanner;
+        this.merkez = KayitMerkezi.getInstance();
+    }
+    public void aracEkleGuncelle(){
+        try
+            {
+            long id = Long.parseLong(oku("Araç ID: "));
+            boolean mevcut = merkez.aracVarMi(id);
+            if (mevcut){
+                System.out.println("Mevcut araç güncellenecek.");
+                if(!oku("Onaylıyor musunuz?(E/H): ")
+                        .equalsIgnoreCase("E")) {
+                    return;
+                }
+            }
+            Arac arac= aracBilgileriniAl(id);
+            if(mevcut){
+                merkez.aracGuncelle(arac);
+                System.out.println("Araç güncellendi.");
+            }
+            else{
+                merkez.aracEkle(arac);
+                System.out.println("Araç kaydedildi.");
+            }
+    }
+        catch (GecersizAracException e){
+            System.out.println(e.getMessage());
+        }
+        catch (IllegalArgumentException e){
+            System.out.println("Hatalı giriş."+e.getMessage());
+        }
+    }
+    private Arac aracBilgileriniAl(long id){
+        System.out.println("1-içten Yanmalı Otomobil");
+        System.out.println("2-Elektrikli Otomobil");
+        System.out.println("3-Suv/Arazi Aracı");
+
+        int tur = tamSayiOku("Araç türü: ");
+        if(tur <1 || tur > 3){
+            throw new GecersizAracException("Geçersiz arç türü.");
+        }
+        String marka = oku("Marka: ");
+        String model = oku("Model: ");
+        int yil = tamSayiOku("Model yılı: ");
+        int km = tamSayiOku("Kilometre: ");
+        BigDecimal fiyat = new BigDecimal(oku("Fiyat: "));
+        if(tur==3){
+            return new SuvAraziAraci(id,marka,model,yil,km,fiyat,
+                    evetMi("Dört çeker mi?(E/H)"),
+                    ondalikliOKu("Yerden yükseklik(cm): "),
+                    ondalikliOKu("Bagaj hacmi(L): "),
+                    oku("Yakıt tipi: "));
+        }
+        int kapi= tamSayiOku("Kapı sayısı: ");
+        int koltuk = tamSayiOku("Koltuk sayısı: ");
+        String kasa =  oku("Kasa tipi: ");
+        boolean otomatik = evetMi("Otomatik vite mi?(E/H): ");
+        if(tur==1){
+            return new IctenYanmaliOtomobil(id,marka,model,yil,km,fiyat,
+                    kapi,koltuk,kasa,otomatik,
+                    tamSayiOku("Motor hacmi(cc): "),
+                    tamSayiOku("Motor gücü(HP): "),
+                    ondalikliOKu("Yakıt tüketimi(L/100km): "),
+                    ondalikliOKu("Depo kapasitesi(L): "),
+                    oku("Yakıt tipi: "));
+        }
+        return new ElektrikliOtomobil(id,marka,model,yil,km,fiyat,
+                kapi,koltuk,kasa,otomatik,
+                ondalikliOKu("Batarya kapasitesi(kWh): "),
+                ondalikliOKu("Batarya sağlığı(%): "),
+                ondalikliOKu("Enerji tüketimi(kWh/100km): "),
+                evetMi("Hızlı şarj desteği var mı?(E/H): "));
+    }
+    private String oku(String mesaj){
+        System.out.print(mesaj);
+        return scanner.nextLine().trim();
+    }
+    private int tamSayiOku(String mesaj){
+        return Integer.parseInt(oku(mesaj));
+    }
+    private double ondalikliOKu(String mesaj){
+        return Double.parseDouble(oku(mesaj).replace(",", "."));
+    }
+    private boolean evetMi(String mesaj){
+        String cevap = oku(mesaj);
+        if(cevap.equalsIgnoreCase("E")){
+            return true;
+        }
+        if(cevap.equalsIgnoreCase("H")){
+            return false;
+        }
+        throw new IllegalArgumentException("E veya H giriniz.");
+    }
+    public void aracListele(){
+        List<Arac> araclar = KoleksiyonUtil.listeKopyala(merkez.araclariListele());
+        if (araclar.isEmpty()){
+            System.out.println("Kayıtlı araç bulunamadı.");
+            return;
+        }
+        try{
+            System.out.println("1- Tüm araçlar");
+            System.out.println("2- İçten yanmalı otomobiller");
+            System.out.println("3- Elektrikli otomobiller");
+            System.out.println("4- Suv/Arazi araçları");
+            int filtre = tamSayiOku("Filtre seçiniz");
+
+            switch (filtre){
+                case 1 -> {}
+                case 2 -> {araclar = new ArrayList<>(
+                        KoleksiyonUtil.tureGoreFiltrele(
+                                araclar,IctenYanmaliOtomobil.class)
+
+                );}
+                case 3 -> {araclar = new ArrayList<>(
+                        KoleksiyonUtil.tureGoreFiltrele(
+                                araclar,ElektrikliOtomobil.class
+                        )
+                );}
+                case 4 -> {araclar = new ArrayList<>(
+                        KoleksiyonUtil.tureGoreFiltrele(
+                                araclar,SuvAraziAraci.class)
+                );}
+                default -> throw new IllegalArgumentException("Geçersiz filtre seçimi(1-4)");
+            }
+            if(araclar.isEmpty()){
+                System.out.println("Bu türde araç bulunamadı.");
+                return;
+            }
+            System.out.println("1- ID'ye göre sırala");
+            System.out.println("2- Fiyata göre sırala");
+            System.out.println("3- Kilometreye göre sırala");
+            int siralama = tamSayiOku("Sıralama seçiniz: ");
+            switch (siralama){
+                case 1 -> {
+                    Collections.sort(araclar);
+                }
+                case 2 -> {
+                    araclar.sort(new FiyatComparator());
+                }
+                case 3 -> {
+                    araclar.sort(new KilometreComparator());
+                }
+                default -> throw new IllegalArgumentException("Geçersiz sıralama seçimi (1-3)");
+            }
+            KoleksiyonUtil.listeYazdir(araclar);
+            System.out.println("Toplam araç: "+ araclar.size());
+        }
+        catch (IllegalArgumentException e){
+            System.out.println("Hatalı giriş: "+e.getMessage());
+        }
+    }
+}
+
