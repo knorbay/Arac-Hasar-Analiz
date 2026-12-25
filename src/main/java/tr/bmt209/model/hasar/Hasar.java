@@ -1,0 +1,107 @@
+package tr.bmt209.model.hasar;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Objects;
+import tr.bmt209.service.MaliyetHesaplanabilir;
+
+//Aracın kendisine bağımlı olmadan kimliği üzerinden tek bir hasar olayını temsil eder.
+public abstract class Hasar implements MaliyetHesaplanabilir {
+
+    private final long kayitId;
+    private final long aracId;
+    private String parca;
+    private LocalDate tarih;
+    private ParcaDurumu durum;
+
+    //Yeni olay için bugünün tarihini kullanır.
+    protected Hasar(long kayitId, long aracId,
+                    String parca, ParcaDurumu durum) {
+
+        this(kayitId, aracId, parca, durum, LocalDate.now());
+    }
+
+    //Tarihi bilinen olayı oluşturur.
+    protected Hasar(long kayitId, long aracId,
+                    String parca, ParcaDurumu durum,
+                    LocalDate tarih) {
+
+        if (kayitId <= 0 || aracId <= 0) {
+            throw new IllegalArgumentException(
+                    "Kimlikler pozitif olmalı."
+            );
+        }
+
+        this.kayitId = kayitId;
+        this.aracId = aracId;
+
+        setParca(parca);
+        setTarih(tarih);
+        setDurum(durum);
+    }
+
+    //İşlem türünü alt sınıf belirler.
+    public abstract HasarTuru tur();
+
+    //Ekspertiz uyarısının gerekçesini belirler.
+    public abstract String riskNotu();
+
+    public long getKayitId() {
+        return kayitId;
+    }
+
+    public long getAracId() {
+        return aracId;
+    }
+
+    public String getParca() {
+        return parca;
+    }
+
+    public LocalDate getTarih() {
+        return tarih;
+    }
+
+    public ParcaDurumu getDurum() {
+        return durum;
+    }
+
+    public final void setParca(String parca) {
+        if (parca == null || parca.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Parça gerekli."
+            );
+        }
+
+        this.parca = parca.strip();
+    }
+
+    public final void setTarih(LocalDate tarih) {
+        if (tarih == null || tarih.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "Tarih geçersiz."
+            );
+        }
+
+        this.tarih = tarih;
+    }
+
+    public final void setDurum(ParcaDurumu durum) {
+        this.durum = Objects.requireNonNull(
+                durum, "Durum gerekli."
+        );
+    }
+
+    //Parça, boya ve işçilik giderlerini toplar.
+    @Override
+    public BigDecimal toplamMaliyet() {
+        return parcaTutari().add(iscilikTutari());
+    }
+
+    //Geçmiş listesi için kısa olay metni üretir.
+    @Override
+    public String toString() {
+        return kayitId + " " + tarih + " "
+                + parca + " " + tur();
+    }
+}
