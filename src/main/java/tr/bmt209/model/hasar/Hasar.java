@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
 import tr.bmt209.service.MaliyetHesaplanabilir;
+import tr.bmt209.exception.GecersizHasarException;
 
 //Aracın kendisine bağımlı olmadan kimliği üzerinden tek bir hasar olayını temsil eder.
 public abstract class Hasar implements MaliyetHesaplanabilir {
@@ -104,4 +105,17 @@ public abstract class Hasar implements MaliyetHesaplanabilir {
         return kayitId + " " + tarih + " "
                 + parca + " " + tur();
     }
+
+
+    // Maliyet ve işçilik değerlerinin geçerliliğini kontrol eder.
+    protected static void negatifOlamaz(
+            BigDecimal deger, String alan) {
+
+        if (deger == null || deger.signum() < 0) {
+            throw new GecersizHasarException(
+                    alan + " boş veya negatif olamaz."
+            );
+        }
+    }
+
 }
