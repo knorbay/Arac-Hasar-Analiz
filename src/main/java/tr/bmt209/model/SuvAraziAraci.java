@@ -1,10 +1,13 @@
 package tr.bmt209.model;
 import java.math.BigDecimal;
+import tr.bmt209.exception.GecersizAracException;
+import java.util.Set;
 public class SuvAraziAraci extends Arac {
     private boolean dortCeker;
     private double yerdenYukseklik;
     private double bagajHacmi;
     private String yakitTipi;
+    private static final Set<String> YAKIT_TIPLERI = Set.of("Dizel","Benzin","LPG","Elektrik");
 
     public SuvAraziAraci(long aracId, String marka, String model,
                          int modelYili, int kilometre, BigDecimal piyasaDegeri,
@@ -12,9 +15,9 @@ public class SuvAraziAraci extends Arac {
                          double bagajHacmi, String yakitTipi) {
         super(aracId, marka, model, modelYili, kilometre, piyasaDegeri);
         this.dortCeker = dortCeker;
-        this.yerdenYukseklik = yerdenYukseklik;
-        this.bagajHacmi = bagajHacmi;
-        this.yakitTipi = yakitTipi;
+        setYerdenYukseklik(yerdenYukseklik);
+        setBagajHacmi(bagajHacmi);
+        setYakitTipi(yakitTipi);
     }
 
     public boolean isDortCeker() {
@@ -29,7 +32,11 @@ public class SuvAraziAraci extends Arac {
         return yerdenYukseklik;
     }
 
-    public void setYerdenYukseklik(double yerdenYukseklik) {
+    public final void setYerdenYukseklik(double yerdenYukseklik) {
+        if(!Double.isFinite(yerdenYukseklik)||yerdenYukseklik<=0) {
+            throw new GecersizAracException("Geçersiz yerden yükseklik");
+        }
+
         this.yerdenYukseklik = yerdenYukseklik;
     }
 
@@ -37,14 +44,26 @@ public class SuvAraziAraci extends Arac {
         return bagajHacmi;
     }
 
-    public void setBagajHacmi(double bagajHacmi) {
+    public final void setBagajHacmi(double bagajHacmi) {
+        if(!Double.isFinite(bagajHacmi)||bagajHacmi<=0) {
+            throw new GecersizAracException("Geçersiz bagaj hacmi degeri");
+        }
         this.bagajHacmi = bagajHacmi;
     }
     public String getYakitTipi() {
         return yakitTipi;
     }
-    public void setYakitTipi(String yakitTipi) {
-        this.yakitTipi = yakitTipi;
+    public final void setYakitTipi(String yakitTipi) {
+        if(yakitTipi!=null) {
+            for(String tip : YAKIT_TIPLERI) {
+                if(tip.equalsIgnoreCase(yakitTipi.trim())) {
+                    this.yakitTipi = tip;
+                    return;
+                }
+
+            }
+        }
+        throw new GecersizAracException("Yakit tipi");
     }
     @Override
     public String aracTuru(){

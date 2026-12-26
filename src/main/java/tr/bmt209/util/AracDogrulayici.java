@@ -23,7 +23,7 @@ public final class AracDogrulayici {
         if (arac.getModel() == null || arac.getModel().isBlank()) {
             throw new GecersizAracException("Model boş olamaz.");
         }
-        if (arac.getModelYili() < 1886 || arac.getModelYili() > Year.now().getValue() + 1) {
+        if (arac.getModelYili() < 1886 || arac.getModelYili() > Year.now().getValue()) {
             throw new GecersizAracException("Geçersiz model yılı.");
         }
         if (arac.getKilometre() < 0) {

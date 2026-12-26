@@ -1,13 +1,15 @@
 package tr.bmt209.model;
 
 import java.math.BigDecimal;
-
+import tr.bmt209.exception.GecersizAracException;
+import java.util.Set;
 public class IctenYanmaliOtomobil extends Otomobil{
     private int motorHacmi;
     private int motorGucu;
     private double yakitTuketimi;
     private double depoKapasitesi;
     private String yakitTipi;
+    private static final Set<String> YAKIT_TIPLERI=Set.of("Dizel","Benzin","LPG");
     public IctenYanmaliOtomobil(long aracId, String marka, String model,
                                 int modelYili, int kilometre, BigDecimal piyasaDegeri,
                                 int kapiSayisi, int koltukSayisi, String kasaTipi,
@@ -16,41 +18,61 @@ public class IctenYanmaliOtomobil extends Otomobil{
         super(aracId,marka,model,modelYili,kilometre,
                 piyasaDegeri,kapiSayisi,koltukSayisi,
                 kasaTipi,otomatikVites);
-        this.motorHacmi = motorHacmi;
-        this.motorGucu = motorGucu;
-        this.yakitTuketimi = yakitTuketimi;
-        this.depoKapasitesi = depoKapasitesi;
-        this.yakitTipi = yakitTipi;
+        setMotorHacmi(motorHacmi);
+        setMotorGucu(motorGucu);
+        setYakitTuketimi(yakitTuketimi);
+        setDepoKapasitesi(depoKapasitesi);
+        setYakitTipi(yakitTipi);
     }
     public int getMotorHacmi() {
         return motorHacmi;
     }
-    public void setMotorHacmi(int motorHacmi) {
+    public final void setMotorHacmi(int motorHacmi) {
+        if(motorHacmi<=0){
+            throw new GecersizAracException("Geçersiz motor hacmi");
+        }
         this.motorHacmi = motorHacmi;
     }
     public int getMotorGucu() {
         return motorGucu;
     }
-    public void setMotorGucu(int motorGucu) {
+    public final void setMotorGucu(int motorGucu) {
+        if(motorGucu<=0){
+            throw new GecersizAracException("Geçersiz motor gücü");
+        }
         this.motorGucu = motorGucu;
     }
     public double getYakitTuketimi() {
         return yakitTuketimi;
     }
-    public void setYakitTuketimi(double yakitTuketimi) {
+    public final void setYakitTuketimi(double yakitTuketimi) {
+        if(!Double.isFinite(yakitTuketimi)||yakitTuketimi<=0){
+            throw new GecersizAracException("Geçersiz yakıt tüketimi");
+        }
         this.yakitTuketimi = yakitTuketimi;
     }
     public double getDepoKapasitesi() {
         return depoKapasitesi;
     }
-    public void setDepoKapasitesi(double depoKapasitesi) {
+    public final void setDepoKapasitesi(double depoKapasitesi) {
+        if(!Double.isFinite(depoKapasitesi)||depoKapasitesi<=0){
+            throw new GecersizAracException("Geçersiz depo kapasitesi");
+        }
         this.depoKapasitesi = depoKapasitesi;
     }
     public String getYakitTipi() {
         return yakitTipi;
     }
-    public void setYakitTipi(String yakitTipi) {
-        this.yakitTipi = yakitTipi;
+    public final void setYakitTipi(String yakitTipi) {
+        if(yakitTipi!=null){
+            for(String tip: YAKIT_TIPLERI){
+                if(tip.equalsIgnoreCase(yakitTipi.trim())){
+                    this.yakitTipi = tip;
+                    return;
+                }
+            }
+        }
+        throw new GecersizAracException("Yakit tipi ");
     }
     @Override
     public String aracTuru(){
