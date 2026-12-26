@@ -14,6 +14,7 @@ public abstract class Hasar implements MaliyetHesaplanabilir {
     private String parca;
     private LocalDate tarih;
     private ParcaDurumu durum;
+    private boolean odendi = false;
 
     //Yeni olay için bugünün tarihini kullanır.
     protected Hasar(long kayitId, long aracId,
@@ -91,6 +92,15 @@ public abstract class Hasar implements MaliyetHesaplanabilir {
         this.durum = Objects.requireNonNull(
                 durum, "Durum gerekli."
         );
+    }
+
+    public boolean isOdendi() {
+        return odendi;
+    }
+
+    // Onarım masrafının ödenme durumunu günceller.
+    public void setOdendi(boolean odendi) {
+        this.odendi = odendi;
     }
 
     //Parça, boya ve işçilik giderlerini toplar.

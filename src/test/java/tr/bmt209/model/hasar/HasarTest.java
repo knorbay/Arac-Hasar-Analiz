@@ -5,6 +5,14 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import tr.bmt209.exception.GecersizHasarException;
+import tr.bmt209.repository.KayitDeposu;
+import tr.bmt209.service.HasarServisi;
+import java.util.List;
+import java.util.Map;
+import tr.bmt209.model.Arac;
+import tr.bmt209.model.SuvAraziAraci;
+import tr.bmt209.repository.KayitMerkezi;
+import tr.bmt209.exception.KayitBulunamadiException;
 
 //Hasar sınıfının temel maliyet ve veri doğrulama işlemlerini test eder.
 class HasarTest {
@@ -308,6 +316,204 @@ class HasarTest {
                 hasar.getSaatlikIscilikUcreti()
         );
     }
+
+
+    @Test
+    void odemeDurumuTesti() {
+        Hasar hasar = ornek();
+
+        assertFalse(hasar.isOdendi());
+
+        hasar.setOdendi(true);
+
+        assertTrue(hasar.isOdendi());
+
+        // Ödeme durumu hasarın gerçek maliyetini değiştirmemeli.
+        assertEquals(
+                0,
+                new BigDecimal("11000").compareTo(hasar.toplamMaliyet())
+        );
+    }
+
+
+    @Test
+    void hasarDeposuTesti() {
+        KayitDeposu<Hasar> depo = new KayitDeposu<>();
+        Hasar hasar = ornek();
+
+        // Hasarı depoya ekliyoruz.
+        depo.ekle(hasar.getKayitId(), hasar);
+
+        assertEquals(1, depo.kayitSayisi());
+        assertSame(hasar, depo.ara(hasar.getKayitId()));
+
+        // Aynı ID ile ikinci kayıt eklenmemeli.
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> depo.ekle(hasar.getKayitId(), hasar)
+        );
+
+        // Hasarı siliyoruz.
+        assertTrue(depo.sil(hasar.getKayitId()));
+        assertTrue(depo.bosMu());
+    }
+
+
+    @Test
+    void hasarGecmisiGruplamaTesti() {
+        HasarServisi servis = new HasarServisi();
+
+        Hasar eskiHasar = ornek();
+        eskiHasar.setTarih(LocalDate.now().minusDays(30));
+        eskiHasar.setOdendi(true);
+
+        Hasar yeniHasar = new BoyaHasari(
+                108L,
+                1L,
+                "Sağ kapı",
+                ParcaDurumu.BOYALI,
+                LocalDate.now(),
+                new BigDecimal("1000"),
+                new BigDecimal("3"),
+                new BigDecimal("500")
+        );
+
+        Hasar digerHasar = new BoyaHasari(
+                109L,
+                2L,
+                "Kaput",
+                ParcaDurumu.BOYALI,
+                LocalDate.now(),
+                new BigDecimal("1500"),
+                new BigDecimal("2"),
+                new BigDecimal("500")
+        );
+
+        Map<Long, List<Hasar>> gecmis = servis.gecmisiGrupla(
+                List.of(eskiHasar, yeniHasar, digerHasar)
+        );
+
+        // İki farklı araç olmalı.
+        assertEquals(2, gecmis.size());
+
+        // İlk aracın iki hasarı olmalı.
+        assertEquals(2, gecmis.get(1L).size());
+
+        // Yeni hasar ilk sırada olmalı.
+        assertSame(yeniHasar, gecmis.get(1L).get(0));
+
+        // Ödenmiş hasar geçmişte kalmalı.
+        assertSame(eskiHasar, gecmis.get(1L).get(1));
+
+        // Diğer aracın hasarı ayrı tutulmalı.
+        assertEquals(1, gecmis.get(2L).size());
+        assertSame(digerHasar, gecmis.get(2L).get(0));
+    }
+
+
+    @Test
+    void hasarServisiEntegrasyonTesti()
+            throws KayitBulunamadiException {
+
+        KayitMerkezi merkez = KayitMerkezi.getInstance();
+        HasarServisi servis = new HasarServisi();
+
+        long aracId = 2001L;
+
+        Arac arac = new SuvAraziAraci(
+                aracId, "BMW", "X5",
+                2022, 45000,
+                new BigDecimal("1000000"),
+                true, 21.5, 650.0, "Dizel"
+        );
+
+        Hasar eskiHasar = new BoyaHasari(
+                2011L, aracId, "Sol kapı",
+                ParcaDurumu.BOYALI,
+                LocalDate.now().minusDays(30),
+                new BigDecimal("1000"),
+                new BigDecimal("3"),
+                new BigDecimal("500")
+        );
+
+        eskiHasar.setOdendi(true);
+
+        Hasar yeniHasar = new ParcaDegisimi(
+                2012L, aracId, "Sağ kapı",
+                ParcaDurumu.DEGISEN,
+                LocalDate.now(),
+                new BigDecimal("1000"),
+                new BigDecimal("4"),
+                new BigDecimal("500"),
+                new BigDecimal("8000")
+        );
+
+        try {
+            // Araç kayıtlı değilken hasar eklenmemeli.
+            assertThrows(
+                    KayitBulunamadiException.class,
+                    () -> servis.hasarEkle(yeniHasar)
+            );
+
+            merkez.aracEkle(arac);
+
+            servis.hasarEkle(eskiHasar);
+            servis.hasarEkle(yeniHasar);
+
+            // İki hasar da geçmişte görünmeli.
+            assertEquals(2, servis.hasarGecmisi(aracId).size());
+            assertSame(yeniHasar, servis.hasarAra(2012L));
+
+            // Ödenmiş hasar güncel maliyete eklenmemeli.
+            assertEquals(
+                    0,
+                    new BigDecimal("11000").compareTo(
+                            servis.guncelMaliyet(aracId)
+                    )
+            );
+
+            // Hasar bilgilerini güncelle.
+            Hasar guncelHasar = new ParcaDegisimi(
+                    2012L, aracId, "Sağ kapı",
+                    ParcaDurumu.DEGISEN,
+                    LocalDate.now(),
+                    new BigDecimal("1000"),
+                    new BigDecimal("4"),
+                    new BigDecimal("500"),
+                    new BigDecimal("9000")
+            );
+
+            servis.hasarGuncelle(guncelHasar);
+
+            assertEquals(2, servis.hasarGecmisi(aracId).size());
+            assertSame(guncelHasar, servis.hasarAra(2012L));
+
+            assertEquals(
+                    0,
+                    new BigDecimal("12000").compareTo(
+                            servis.guncelMaliyet(aracId)
+                    )
+            );
+
+            // Yeni hasarı sil.
+            assertTrue(servis.hasarSil(2012L));
+            assertEquals(1, servis.hasarGecmisi(aracId).size());
+
+            assertEquals(
+                    0,
+                    BigDecimal.ZERO.compareTo(
+                            servis.guncelMaliyet(aracId)
+                    )
+            );
+
+        } finally {
+            // Test bittikten sonra kayıtları temizle.
+            merkez.hasarSil(2011L);
+            merkez.hasarSil(2012L);
+            merkez.aracSil(aracId);
+        }
+    }
+
 
 
 }
