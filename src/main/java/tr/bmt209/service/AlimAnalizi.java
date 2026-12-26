@@ -11,6 +11,9 @@ public final class AlimAnalizi {
                        BigDecimal istenilenFiyat,long aracId)
             throws KayitBulunamadiException{
         this.degerleme = Objects.requireNonNull(degerleme);
+        if(degerleme.getAracId()!=aracId){
+            throw new IllegalArgumentException("Değerleme ve araç ID'si uyuşmuyor");
+        }
         if(istenilenFiyat==null||istenilenFiyat.signum()<=0){
             throw new IllegalArgumentException("Geçersiz satış fiyatı");
         }

@@ -238,5 +238,45 @@ public class AracMenusu {
             System.out.println("Hatalı giriş: "+e.getMessage());
         }
     }
+    public void aracKarsilastir(){
+        try {
+            System.out.println("Birinci araç:");
+            Arac birinci = aracSec();
+            System.out.println("İkinci araç:");
+            Arac ikinci = aracSec();
+            if(birinci.getAracId()==ikinci.getAracId()){
+                throw new IllegalArgumentException("İki farklı araç seçiniz");
+            }
+            DegerlemeServisi s1 = degerlemeOlustur(birinci);
+            DegerlemeServisi s2 = degerlemeOlustur(ikinci);
+            karsilastirmaBilgisiYazdir(birinci,s1);
+            karsilastirmaBilgisiYazdir(ikinci,s2);
+            int sonuc = s1.kayipOrani().compareTo(s2.kayipOrani());
+            if(sonuc==0){
+                System.out.println("Değer kayıp oranları eşit");
+            }
+            else {
+                Arac avantajli = sonuc < 0 ? birinci : ikinci;
+                System.out.println("Değer kaybı oranı daha küçük araç: " +
+                        avantajli.getMarka()+" "+avantajli.getModel());
+            }
+
+        }
+        catch (KayitBulunamadiException|IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
+    }
+    private void karsilastirmaBilgisiYazdir(Arac arac, DegerlemeServisi degerleme)
+    throws KayitBulunamadiException{
+        System.out.println("\n" + arac.getMarka()
+        + " " + arac.getModel());
+        System.out.println("Hasar sayısı: "+ hasarServisi.hasarGecmisi(arac.getAracId()).size());
+        System.out.println("Değer kaybı oranı: %" + degerleme.kayipOrani().
+                        movePointRight(2).stripTrailingZeros().toPlainString());
+        paraYazdir("Piyasa değeri: ",degerleme.piyasaDegeri());
+        paraYazdir("Değer kaybı: ",degerleme.degerKaybi());
+        paraYazdir("Düzeltilmiş değer: ",degerleme.duzeltilmisDeger());
+        paraYazdir("Onarım maliyeti: ",hasarServisi.guncelMaliyet(arac.getAracId()));
+    }
 }
 

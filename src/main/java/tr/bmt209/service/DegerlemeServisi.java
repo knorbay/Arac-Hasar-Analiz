@@ -85,5 +85,8 @@ public final class DegerlemeServisi implements Degerlenebilir {
         return hasarlar.stream().anyMatch(
                 h -> h.tur() == tr.bmt209.model.hasar.HasarTuru.YAPISAL);
     }
+    public long getAracId(){
+        return arac.getAracId();
+    }
 }
 

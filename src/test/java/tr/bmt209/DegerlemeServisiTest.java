@@ -104,4 +104,5 @@ class DegerlemeServisiTest {
         assertEquals(new BigDecimal("0.00"),servis.degerKaybi());
         assertEquals(new BigDecimal("2134000.00"),servis.duzeltilmisDeger());
     }
+
 }
