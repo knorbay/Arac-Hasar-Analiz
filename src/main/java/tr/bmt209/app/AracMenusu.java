@@ -5,10 +5,15 @@ import tr.bmt209.exception.GecersizAracException;
 import tr.bmt209.util.*;
 import java.math.BigDecimal;
 import java.util.*;
+import tr.bmt209.service.DegerlemeServisi;
+import tr.bmt209.service.AlimAnalizi;
+import tr.bmt209.service.HasarServisi;
+import tr.bmt209.exception.KayitBulunamadiException;
 
 public class AracMenusu {
     private final Scanner scanner;
     private final KayitMerkezi merkez;
+    private final HasarServisi hasarServisi = new HasarServisi();
     public AracMenusu(Scanner scanner){
         this.scanner = scanner;
         this.merkez = KayitMerkezi.getInstance();
@@ -104,6 +109,77 @@ public class AracMenusu {
         }
         throw new IllegalArgumentException("E veya H giriniz.");
     }
+    private Arac aracSec() throws KayitBulunamadiException{
+        long id = Long.parseLong(oku("Araç ID: "));
+        Arac arac = merkez.aracAra(id);
+        if(arac == null){
+            throw new KayitBulunamadiException("Araç bulunamadı");
+        }
+        return arac;
+    }
+    private DegerlemeServisi degerlemeOlustur(Arac arac) throws KayitBulunamadiException{
+        return new DegerlemeServisi(arac,hasarServisi.hasarGecmisi(arac.getAracId()));
+    }
+    private void paraYazdir(String baslik,BigDecimal tutar){
+        System.out.println(baslik+ ParaFormatlayici.formatla(tutar));
+    }
+    public void degerKaybiHesapla(){
+        try{
+            DegerlemeServisi degerleme = degerlemeOlustur(aracSec());
+            System.out.println("Değer kaybı oranı: %"+ degerleme.kayipOrani()
+                    .movePointRight(2).stripTrailingZeros().toPlainString());
+
+            paraYazdir("Piyasa değeri: ",degerleme.piyasaDegeri());
+            paraYazdir("Değer kaybı: ",degerleme.degerKaybi());
+            paraYazdir("Düzeltilmiş değer: ",degerleme.duzeltilmisDeger());
+        }
+        catch (KayitBulunamadiException | IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
+    }
+    public void alimAnaliziYap(){
+        try{
+            Arac arac = aracSec();
+            DegerlemeServisi degerleme = degerlemeOlustur(arac);
+            BigDecimal fiyat = new  BigDecimal(oku("İstenilen satış fiyatı: ")
+                    .replace(",", "."));
+            AlimAnalizi analiz = new AlimAnalizi(degerleme,
+                    fiyat, arac.getAracId());
+            paraYazdir("Satış fiyatı: ",fiyat);
+            paraYazdir("Onarım maliyeti: ",analiz.onarimMaliyeti());
+            paraYazdir("Toplam alım maliyeti: ", analiz.toplamAlimMaliyeti());
+            paraYazdir("Düzeltilmiş değer: ",degerleme.duzeltilmisDeger());
+            paraYazdir("Ekonomik farkı: ",analiz.maliyetFarki());
+            System.out.println(analiz.riskDurumu());
+
+        }catch (KayitBulunamadiException | IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
+    }
+    public void gecmisHasarEtkisi(){
+        try {
+
+            Arac arac = aracSec();
+            var hasarlar = hasarServisi.hasarGecmisi(arac.getAracId());
+            var guncelHasarlar = hasarlar.stream().
+                    filter(hasar -> !hasar.isOdendi()).toList();
+            DegerlemeServisi tumHasarlar = new DegerlemeServisi(arac,hasarlar);
+            DegerlemeServisi guncelDegerleme = new DegerlemeServisi(arac,guncelHasarlar);
+                BigDecimal gecmisEtkisi =
+                        tumHasarlar.degerKaybi().subtract(guncelDegerleme.degerKaybi());
+            System.out.println("Toplam hasar sayısı: "+hasarlar.size());
+            System.out.println("Ödenmiş hasar sayısı:" +
+                    (hasarlar.size()-guncelHasarlar.size()));
+            paraYazdir("Toplam değer kaybı: ",tumHasarlar.degerKaybi());
+            paraYazdir("Güncel hasarların değer kaybı: ",guncelDegerleme.degerKaybi());
+            paraYazdir("Geçmiş hasarların ek etkisi: ",gecmisEtkisi);
+        }
+        catch (KayitBulunamadiException | IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
+    }
+
+
     public void aracListele(){
         List<Arac> araclar = KoleksiyonUtil.listeKopyala(merkez.araclariListele());
         if (araclar.isEmpty()){
