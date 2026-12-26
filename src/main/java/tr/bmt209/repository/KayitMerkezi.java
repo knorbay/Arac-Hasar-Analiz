@@ -30,6 +30,13 @@ public final class KayitMerkezi {
         return aracDeposu.ara(aracId);
     }
     public synchronized boolean aracSil(long aracId){
+        boolean hasarVar= hasarlariListele().stream().
+                anyMatch(h -> h.getAracId() == aracId);
+        boolean ekspertizVar = ekspertizleriListele().stream()
+                .anyMatch(e -> e.getAracId() == aracId);
+        if(hasarVar || ekspertizVar){
+            return false;
+        }
         return aracDeposu.sil(aracId);
     }
     public synchronized void aracGuncelle(Arac arac){
