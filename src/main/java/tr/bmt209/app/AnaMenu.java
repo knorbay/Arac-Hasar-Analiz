@@ -41,11 +41,14 @@ public class AnaMenu {
                     case 3 -> hasarMenusu.hasarIslemleri();
                     case 4 -> hasarMenusu.parcaIslemleri();
                     case 5 -> hasarMenusu.maliyetGoster();
-                    case 6 -> System.out.println("Bu işlem henüz hazır değil.");
+                    case 6 -> aracMenusu.degerKaybiHesapla();
                     case 7 -> ekspertizMenusu.ekspertizIslemleri();
+                    case 8 -> aracMenusu.alimAnaliziYap();
+                    case 9 -> aracMenusu.aracKarsilastir();
 
-                    case 8, 9, 10 ->
-                            System.out.println("Bu işlem henüz hazır değil.");
+                    case 10 -> System.out.println(
+                            "Bu işlem henüz hazır değil."
+                    );
 
                     case 0 -> System.out.println(
                             "Program kapatılıyor."
@@ -55,6 +58,7 @@ public class AnaMenu {
                             "Geçersiz menü seçimi."
                     );
                 }
+
 
             } catch (NumberFormatException e) {
                 System.out.println("Lütfen bir sayı giriniz.");
