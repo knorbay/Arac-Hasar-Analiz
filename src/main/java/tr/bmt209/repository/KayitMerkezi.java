@@ -19,17 +19,17 @@ public final class KayitMerkezi {
     public static KayitMerkezi getInstance(){
         return INSTANCE;
     }
-    public void aracEkle(Arac arac){
+    public synchronized void aracEkle(Arac arac){
         AracDogrulayici.dogrula(arac);
         aracDeposu.ekle(arac.getAracId(),arac);
     }
     public Arac aracAra(long aracId){
         return aracDeposu.ara(aracId);
     }
-    public boolean aracSil(long aracId){
+    public synchronized boolean aracSil(long aracId){
         return aracDeposu.sil(aracId);
     }
-    public void aracGuncelle(Arac arac){
+    public synchronized void aracGuncelle(Arac arac){
         AracDogrulayici.dogrula(arac);
         aracDeposu.guncelle(arac.getAracId(),arac);
     }
@@ -45,7 +45,7 @@ public final class KayitMerkezi {
 
 
     // Hasarı merkezi depoya ekler.
-    public void hasarEkle(Hasar hasar)
+    public synchronized void hasarEkle(Hasar hasar)
             throws KayitBulunamadiException {
 
         hasariDogrula(hasar);
@@ -58,7 +58,7 @@ public final class KayitMerkezi {
     }
 
     // Mevcut hasar kaydını günceller.
-    public void hasarGuncelle(Hasar hasar)
+    public synchronized void hasarGuncelle(Hasar hasar)
             throws KayitBulunamadiException {
 
         hasariDogrula(hasar);
@@ -81,7 +81,7 @@ public final class KayitMerkezi {
     }
 
     // Hasar kaydını siler.
-    public boolean hasarSil(long kayitId) {
+    public synchronized boolean hasarSil(long kayitId) {
         return hasarDeposu.sil(kayitId);
     }
 
@@ -118,7 +118,7 @@ public final class KayitMerkezi {
 
 
     // Yeni ekspertiz kaydını ekler.
-    public void ekspertizEkle(Ekspertiz ekspertiz)
+    public synchronized void ekspertizEkle(Ekspertiz ekspertiz)
             throws KayitBulunamadiException {
 
         ekspertiziDogrula(ekspertiz);
@@ -130,7 +130,7 @@ public final class KayitMerkezi {
     }
 
     // Mevcut ekspertiz kaydını günceller.
-    public void ekspertizGuncelle(Ekspertiz ekspertiz)
+    public synchronized void ekspertizGuncelle(Ekspertiz ekspertiz)
             throws KayitBulunamadiException {
 
         ekspertiziDogrula(ekspertiz);
@@ -154,7 +154,7 @@ public final class KayitMerkezi {
         );
     }
 
-    public boolean ekspertizSil(long kayitId) {
+    public synchronized boolean ekspertizSil(long kayitId) {
         return ekspertizDeposu.sil(kayitId);
     }
 
