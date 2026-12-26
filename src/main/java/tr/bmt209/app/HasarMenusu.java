@@ -229,11 +229,11 @@ public class HasarMenusu {
             int durumSecimi = giris.tamSayiOku(
                     "Yeni parça durumu: ", 1, durumlar.length
             );
+            synchronized (merkez) {
+                hasar.setDurum(durumlar[durumSecimi - 1]);
 
-            hasar.setDurum(durumlar[durumSecimi - 1]);
-
-            servis.hasarGuncelle(hasar);
-
+                servis.hasarGuncelle(hasar);
+            }
             System.out.println("Parça durumu güncellendi.");
 
         } catch (KayitBulunamadiException | IllegalArgumentException e) {
