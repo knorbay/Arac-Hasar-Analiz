@@ -6,6 +6,9 @@ import tr.bmt209.model.hasar.Hasar;
 import tr.bmt209.exception.GecersizHasarException;
 import tr.bmt209.exception.KayitBulunamadiException;
 import tr.bmt209.model.Ekspertiz;
+import tr.bmt209.io.JsonDosya;
+import tr.bmt209.util.KayitKopyalayici;
+
 public final class KayitMerkezi {
     private static final KayitMerkezi INSTANCE = new KayitMerkezi();
     private final KayitDeposu<Arac>aracDeposu;
@@ -181,6 +184,12 @@ public final class KayitMerkezi {
                     "Araç bulunamadı: " + ekspertiz.getAracId()
             );
         }
+    }
+    public synchronized JsonDosya.Kayitlar anlikGoruntuAl() {
+        return new  JsonDosya.Kayitlar(araclariListele().stream().map(KayitKopyalayici::aracKopyala)
+                .toList() , hasarlariListele().stream().map(KayitKopyalayici::hasarKopyala).
+                toList(),ekspertizleriListele().stream().map(KayitKopyalayici::ekspertizKopyala).
+                toList());
     }
 
 
