@@ -5,10 +5,15 @@ import tr.bmt209.exception.GecersizAracException;
 import tr.bmt209.util.*;
 import java.math.BigDecimal;
 import java.util.*;
+import tr.bmt209.service.DegerlemeServisi;
+import tr.bmt209.service.AlimAnalizi;
+import tr.bmt209.service.HasarServisi;
+import tr.bmt209.exception.KayitBulunamadiException;
 
 public class AracMenusu {
     private final Scanner scanner;
     private final KayitMerkezi merkez;
+    private final HasarServisi hasarServisi = new HasarServisi();
     public AracMenusu(Scanner scanner){
         this.scanner = scanner;
         this.merkez = KayitMerkezi.getInstance();
@@ -43,20 +48,21 @@ public class AracMenusu {
         }
     }
     private Arac aracBilgileriniAl(long id){
-        System.out.println("1-içten Yanmalı Otomobil");
-        System.out.println("2-Elektrikli Otomobil");
-        System.out.println("3-Suv/Arazi Aracı");
-
-        int tur = tamSayiOku("Araç türü: ");
-        if(tur <1 || tur > 3){
-            throw new GecersizAracException("Geçersiz arç türü.");
+        AracTuru[] turler = AracTuru.values();
+        for(int i = 0; i < turler.length; i++){
+            System.out.println((i+1)+"-"+turler[i]);
         }
+        int secim = tamSayiOku("Araç türü: " );
+        if(secim<1||secim>turler.length){
+            throw new GecersizAracException("Geçersiz araç türü");
+        }
+        AracTuru tur = turler[secim-1];
         String marka = oku("Marka: ");
         String model = oku("Model: ");
         int yil = tamSayiOku("Model yılı: ");
         int km = tamSayiOku("Kilometre: ");
-        BigDecimal fiyat = new BigDecimal(oku("Fiyat: "));
-        if(tur==3){
+        BigDecimal fiyat = new BigDecimal(oku("Fiyat: ").replace(",","."));
+        if(tur==AracTuru.SUV_ARAZI){
             return new SuvAraziAraci(id,marka,model,yil,km,fiyat,
                     evetMi("Dört çeker mi?(E/H)"),
                     ondalikliOKu("Yerden yükseklik(cm): "),
@@ -67,7 +73,7 @@ public class AracMenusu {
         int koltuk = tamSayiOku("Koltuk sayısı: ");
         String kasa =  oku("Kasa tipi: ");
         boolean otomatik = evetMi("Otomatik vite mi?(E/H): ");
-        if(tur==1){
+        if(tur==AracTuru.ICTEN_YANMALI){
             return new IctenYanmaliOtomobil(id,marka,model,yil,km,fiyat,
                     kapi,koltuk,kasa,otomatik,
                     tamSayiOku("Motor hacmi(cc): "),
@@ -103,6 +109,77 @@ public class AracMenusu {
         }
         throw new IllegalArgumentException("E veya H giriniz.");
     }
+    private Arac aracSec() throws KayitBulunamadiException{
+        long id = Long.parseLong(oku("Araç ID: "));
+        Arac arac = merkez.aracAra(id);
+        if(arac == null){
+            throw new KayitBulunamadiException("Araç bulunamadı");
+        }
+        return arac;
+    }
+    private DegerlemeServisi degerlemeOlustur(Arac arac) throws KayitBulunamadiException{
+        return new DegerlemeServisi(arac,hasarServisi.hasarGecmisi(arac.getAracId()));
+    }
+    private void paraYazdir(String baslik,BigDecimal tutar){
+        System.out.println(baslik+ ParaFormatlayici.formatla(tutar));
+    }
+    public void degerKaybiHesapla(){
+        try{
+            DegerlemeServisi degerleme = degerlemeOlustur(aracSec());
+            System.out.println("Değer kaybı oranı: %"+ degerleme.kayipOrani()
+                    .movePointRight(2).stripTrailingZeros().toPlainString());
+
+            paraYazdir("Piyasa değeri: ",degerleme.piyasaDegeri());
+            paraYazdir("Değer kaybı: ",degerleme.degerKaybi());
+            paraYazdir("Düzeltilmiş değer: ",degerleme.duzeltilmisDeger());
+        }
+        catch (KayitBulunamadiException | IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
+    }
+    public void alimAnaliziYap(){
+        try{
+            Arac arac = aracSec();
+            DegerlemeServisi degerleme = degerlemeOlustur(arac);
+            BigDecimal fiyat = new  BigDecimal(oku("İstenilen satış fiyatı: ")
+                    .replace(",", "."));
+            AlimAnalizi analiz = new AlimAnalizi(degerleme,
+                    fiyat, arac.getAracId());
+            paraYazdir("Satış fiyatı: ",fiyat);
+            paraYazdir("Onarım maliyeti: ",analiz.onarimMaliyeti());
+            paraYazdir("Toplam alım maliyeti: ", analiz.toplamAlimMaliyeti());
+            paraYazdir("Düzeltilmiş değer: ",degerleme.duzeltilmisDeger());
+            paraYazdir("Ekonomik farkı: ",analiz.maliyetFarki());
+            System.out.println(analiz.riskDurumu());
+
+        }catch (KayitBulunamadiException | IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
+    }
+    public void gecmisHasarEtkisi(){
+        try {
+
+            Arac arac = aracSec();
+            var hasarlar = hasarServisi.hasarGecmisi(arac.getAracId());
+            var guncelHasarlar = hasarlar.stream().
+                    filter(hasar -> !hasar.isOdendi()).toList();
+            DegerlemeServisi tumHasarlar = new DegerlemeServisi(arac,hasarlar);
+            DegerlemeServisi guncelDegerleme = new DegerlemeServisi(arac,guncelHasarlar);
+                BigDecimal gecmisEtkisi =
+                        tumHasarlar.degerKaybi().subtract(guncelDegerleme.degerKaybi());
+            System.out.println("Toplam hasar sayısı: "+hasarlar.size());
+            System.out.println("Ödenmiş hasar sayısı:" +
+                    (hasarlar.size()-guncelHasarlar.size()));
+            paraYazdir("Toplam değer kaybı: ",tumHasarlar.degerKaybi());
+            paraYazdir("Güncel hasarların değer kaybı: ",guncelDegerleme.degerKaybi());
+            paraYazdir("Geçmiş hasarların ek etkisi: ",gecmisEtkisi);
+        }
+        catch (KayitBulunamadiException | IllegalArgumentException e){
+            System.out.println(e.getMessage());
+        }
+    }
+
+
     public void aracListele(){
         List<Arac> araclar = KoleksiyonUtil.listeKopyala(merkez.araclariListele());
         if (araclar.isEmpty()){
