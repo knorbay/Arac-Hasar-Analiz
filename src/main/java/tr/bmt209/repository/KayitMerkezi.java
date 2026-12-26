@@ -5,13 +5,16 @@ import tr.bmt209.util.AracDogrulayici;
 import tr.bmt209.model.hasar.Hasar;
 import tr.bmt209.exception.GecersizHasarException;
 import tr.bmt209.exception.KayitBulunamadiException;
+import tr.bmt209.model.Ekspertiz;
 public final class KayitMerkezi {
     private static final KayitMerkezi INSTANCE = new KayitMerkezi();
     private final KayitDeposu<Arac>aracDeposu;
     private final KayitDeposu<Hasar> hasarDeposu;
+    private final KayitDeposu<Ekspertiz> ekspertizDeposu;
     private KayitMerkezi() {
         aracDeposu = new KayitDeposu<>();
         hasarDeposu = new KayitDeposu<>();
+        ekspertizDeposu = new KayitDeposu<>();
     }
     public static KayitMerkezi getInstance(){
         return INSTANCE;
@@ -60,9 +63,17 @@ public final class KayitMerkezi {
 
         hasariDogrula(hasar);
 
-        if (!hasarVarMi(hasar.getKayitId())) {
+        Hasar eski = hasarAra(hasar.getKayitId());
+
+        if (eski == null) {
             throw new KayitBulunamadiException(
                     "Güncellenecek hasar bulunamadı."
+            );
+        }
+
+        if (eski.getAracId() != hasar.getAracId()) {
+            throw new GecersizHasarException(
+                    "Hasarın bağlı olduğu araç değiştirilemez."
             );
         }
 
@@ -104,5 +115,73 @@ public final class KayitMerkezi {
             );
         }
     }
+
+
+    // Yeni ekspertiz kaydını ekler.
+    public void ekspertizEkle(Ekspertiz ekspertiz)
+            throws KayitBulunamadiException {
+
+        ekspertiziDogrula(ekspertiz);
+        ekspertizDeposu.ekle(ekspertiz.getKayitId(), ekspertiz);
+    }
+
+    public Ekspertiz ekspertizAra(long kayitId) {
+        return ekspertizDeposu.ara(kayitId);
+    }
+
+    // Mevcut ekspertiz kaydını günceller.
+    public void ekspertizGuncelle(Ekspertiz ekspertiz)
+            throws KayitBulunamadiException {
+
+        ekspertiziDogrula(ekspertiz);
+
+        Ekspertiz eski = ekspertizAra(ekspertiz.getKayitId());
+
+        if (eski == null) {
+            throw new KayitBulunamadiException(
+                    "Ekspertiz kaydı bulunamadı."
+            );
+        }
+
+        if (eski.getAracId() != ekspertiz.getAracId()) {
+            throw new IllegalArgumentException(
+                    "Ekspertizin bağlı olduğu araç değiştirilemez."
+            );
+        }
+
+        ekspertizDeposu.guncelle(
+                ekspertiz.getKayitId(), ekspertiz
+        );
+    }
+
+    public boolean ekspertizSil(long kayitId) {
+        return ekspertizDeposu.sil(kayitId);
+    }
+
+    public List<Ekspertiz> ekspertizleriListele() {
+        return ekspertizDeposu.listele();
+    }
+
+    public int ekspertizSayisi() {
+        return ekspertizDeposu.kayitSayisi();
+    }
+
+    // Ekspertizin kayıtlı bir araca ait olduğunu kontrol eder.
+    private void ekspertiziDogrula(Ekspertiz ekspertiz)
+            throws KayitBulunamadiException {
+
+        if (ekspertiz == null) {
+            throw new IllegalArgumentException(
+                    "Ekspertiz boş olamaz."
+            );
+        }
+
+        if (!aracVarMi(ekspertiz.getAracId())) {
+            throw new KayitBulunamadiException(
+                    "Araç bulunamadı: " + ekspertiz.getAracId()
+            );
+        }
+    }
+
 
 }
