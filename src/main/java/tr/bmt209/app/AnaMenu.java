@@ -10,12 +10,14 @@ public class AnaMenu {
     private final AracMenusu aracMenusu;
     private final HasarMenusu hasarMenusu;
     private final EkspertizMenusu ekspertizMenusu;
+    private final RaporMenusu raporMenusu;
 
     public AnaMenu(Scanner scanner) {
         this.scanner = scanner;
         this.aracMenusu = new AracMenusu(scanner);
         this.hasarMenusu = new HasarMenusu(scanner);
         this.ekspertizMenusu = new EkspertizMenusu(scanner);
+        this.raporMenusu = new RaporMenusu(scanner);
     }
 
     // Kullanıcı çıkış yapana kadar menüyü gösterir.
@@ -45,10 +47,7 @@ public class AnaMenu {
                     case 7 -> ekspertizMenusu.ekspertizIslemleri();
                     case 8 -> aracMenusu.alimAnaliziYap();
                     case 9 -> aracMenusu.aracKarsilastir();
-
-                    case 10 -> System.out.println(
-                            "Bu işlem henüz hazır değil."
-                    );
+                    case 10 -> raporMenusu.raporIslemleri();
 
                     case 0 -> System.out.println(
                             "Program kapatılıyor."
