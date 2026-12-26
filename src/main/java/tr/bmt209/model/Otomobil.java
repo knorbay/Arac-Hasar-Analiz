@@ -1,4 +1,6 @@
 package tr.bmt209.model;
+import tr.bmt209.exception.GecersizAracException;
+
 import java.math.BigDecimal;
 public abstract class Otomobil extends Arac {
     private int kapiSayisi;
@@ -11,27 +13,34 @@ public abstract class Otomobil extends Arac {
                     int kapiSayisi, int koltukSayisi, String kasaTipi,
                     boolean otomatikVites) {
         super(aracId,marka,model,modelYili,kilometre,piyasaDegeri);
-        this.kapiSayisi = kapiSayisi;
-        this.koltukSayisi = koltukSayisi;
-        this.kasaTipi = kasaTipi;
+        setKapiSayisi(kapiSayisi);
+        setKoltukSayisi(koltukSayisi);
+        setKasaTipi(kasaTipi);
         this.otomatikVites = otomatikVites;
     }
     public int getKapiSayisi() {
         return kapiSayisi;
     }
-    public void setKapiSayisi(int kapiSayisi) {
+    public final void setKapiSayisi(int kapiSayisi) {
+        if (kapiSayisi <= 0) {throw new GecersizAracException("Geçeriz kapı sayısı");
+        }
         this.kapiSayisi = kapiSayisi;
     }
     public int getKoltukSayisi() {
         return koltukSayisi;
     }
-    public void setKoltukSayisi(int koltukSayisi) {
+    public final void setKoltukSayisi(int koltukSayisi) {
+        if(koltukSayisi <= 0) {throw new GecersizAracException("Geçersiz koltuk sayısı");
+        }
         this.koltukSayisi = koltukSayisi;
     }
     public String getKasaTipi() {
         return kasaTipi;
     }
-    public void setKasaTipi(String kasaTipi) {
+    public final void setKasaTipi(String kasaTipi) {
+        if(kasaTipi == null || kasaTipi.isBlank()) {
+            throw new GecersizAracException("Geçersiz kasa tipi");
+        }
         this.kasaTipi = kasaTipi;
     }
     public boolean isOtomatikVites() {
