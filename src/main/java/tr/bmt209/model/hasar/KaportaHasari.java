@@ -79,4 +79,12 @@ public abstract class KaportaHasari extends Hasar {
                 + " | Boya: " + boyaMalzemeTutari + " TL"
                 + " | İşçilik: " + iscilikTutari() + " TL";
     }
+
+    @Override
+    public abstract HasarTuru tur();
+
+    @Override
+    public abstract String riskNotu();
+
+
 }
