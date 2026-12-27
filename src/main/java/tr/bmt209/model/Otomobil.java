@@ -2,7 +2,7 @@ package tr.bmt209.model;
 import tr.bmt209.exception.GecersizAracException;
 
 import java.math.BigDecimal;
-public abstract class Otomobil extends Arac {
+public abstract class Otomobil extends Arac implements OtomobilOzellikleri{
     //Otomobillerin elektrikli ve ictenyanmali olarak iki farklı dalının
     //özelliklerini tanımlayan soyut sınıftır.
     private int kapiSayisi;
@@ -51,6 +51,7 @@ public abstract class Otomobil extends Arac {
     public void setOtomatikVites(boolean otomatikVites) {
         this.otomatikVites = otomatikVites;
     }
+    @Override
     public abstract double menzilHesapla();
     @Override
     public abstract String yakitTuru();
@@ -58,6 +59,7 @@ public abstract class Otomobil extends Arac {
     public String aracTuru(){
         return "Otomobil";
     }
+    @Override
     public String vitesTuru(){
         return otomatikVites ?"Otomatik":"Manuel";
     }

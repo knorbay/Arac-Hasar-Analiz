@@ -26,7 +26,7 @@ public class KayitDeposu <T>{
         if(!kayitlar.containsKey(id)){
             throw new IllegalArgumentException("Güncellenecek kayıt bulunamadı.");
         }
-        kayitlar.put(id,kayit);
+        kayitlar.replace(id,kayit);
     }
     public synchronized boolean sil(long id){
         return kayitlar.remove(id) != null;
