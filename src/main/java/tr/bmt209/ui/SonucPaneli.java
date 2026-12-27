@@ -54,10 +54,13 @@ public class SonucPaneli extends JPanel {
         alimBtn.addActionListener(e -> alimAnaliziGoster());
         karsilastirBtn.addActionListener(e -> acarlariKarsilastir());
         yenileBtn.addActionListener(e -> yenile());
+        birinciArac.addActionListener(e -> sonucAlani.setText(""));
+        ikinciArac.addActionListener(e -> sonucAlani.setText(""));
         yenile();
 
     }
     public void yenile(){
+        sonucAlani.setText("");
         birinciArac.removeAllItems();
         ikinciArac.removeAllItems();
         merkez.araclariListele().stream().sorted().forEach(a->{
@@ -89,10 +92,12 @@ public class SonucPaneli extends JPanel {
                 d.kayipOrani().movePointRight(2) +"\nDeğer kaybı: " +
                 para(d.degerKaybi()) +"\nDüzeltilmiş değer: " +
                 para(d.duzeltilmisDeger()) + "\nOnarım maliyeti: " +
-                para(hasarServisi.guncelMaliyet(d.getAracId()));
+                para(hasarServisi.guncelMaliyet(d.getAracId())) + "\nHasar sayısı: "+
+                hasarServisi.hasarGecmisi(d.getAracId()).size();
 
     }
     private void hataGoster(Exception e){
+        sonucAlani.setText("");
         JOptionPane.showMessageDialog(this,e.getMessage());
     }
     private void degerlemeGoster(){
