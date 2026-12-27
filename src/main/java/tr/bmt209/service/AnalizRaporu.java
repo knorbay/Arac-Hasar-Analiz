@@ -111,6 +111,7 @@ public final class AnalizRaporu
                 .append(tutar(degerleme.duzeltilmisDeger()))
                 .append("\n");
 
+        ozet.append("\nDeğerleme sonuçları tahmin niteliğindedir.\n");
         this.ozetMetni = ozet.toString();
 
         StringBuilder detay = new StringBuilder(ozetMetni);
@@ -164,8 +165,6 @@ public final class AnalizRaporu
             detay.append(ekspertiz).append("\n");
             detay.append("------------------------\n");
         }
-
-        detay.append("\nDeğerleme sonuçları tahmin niteliğindedir.\n");
 
         this.detayMetni = detay.toString();
     }
