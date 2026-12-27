@@ -178,6 +178,7 @@ public class HasarPaneli extends JPanel {
             form.add(new JLabel("Saatlik ücret:"));
             form.add(ucret);
 
+            // Seçilen hasar türüne göre maliyet giriş alanlarını oluşturur.
             switch (tur) {
 
                 case BOYA -> {

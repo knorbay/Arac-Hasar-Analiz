@@ -13,6 +13,8 @@ import tr.bmt209.model.Ekspertiz;
 import tr.bmt209.model.SuvAraziAraci;
 import tr.bmt209.model.hasar.*;
 import tr.bmt209.repository.KayitMerkezi;
+import tr.bmt209.service.AnalizRaporu;
+import tr.bmt209.util.TarihAraci;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -74,6 +76,7 @@ class EntegrasyonTest {
         merkez.aracSil(ARAC_ID);
     }
 
+    // Anlık görüntüde yapılan değişikliklerin merkezi depoyu etkilemediğini doğrular.
     @Test
     void derinKopyaTesti() {
 
@@ -220,6 +223,7 @@ class EntegrasyonTest {
                 .anyMatch(a -> a.getAracId() == ARAC_ID));
     }
 
+    // Eş zamanlı JSON kaydı ve rapor üretiminde veri tutarlılığını kontrol eder.
     @Test
     void esZamanliKayitVeRaporTesti()
             throws Exception {
@@ -297,4 +301,115 @@ class EntegrasyonTest {
             executor.shutdownNow();
         }
     }
+
+    @Test
+    void raporKaydetOverloadingTesti() throws Exception {
+
+        JsonDosya.Kayitlar kopya =
+                merkez.anlikGoruntuAl();
+
+        Arac arac = kopya.araclar().stream()
+                .filter(a -> a.getAracId() == ARAC_ID)
+                .findFirst()
+                .orElseThrow();
+
+        AnalizRaporu rapor = new AnalizRaporu(
+                arac,
+                kopya.hasarlar(),
+                kopya.ekspertizler()
+        );
+
+        Path varsayilan = klasor.resolve("varsayilan.txt");
+        Path ozet = klasor.resolve("ozet.txt");
+        Path detay = klasor.resolve("detay.txt");
+
+        rapor.kaydet(varsayilan);
+        rapor.kaydet(ozet, false);
+        rapor.kaydet(detay, true);
+
+        assertEquals(
+                rapor.raporOlustur(),
+                Files.readString(varsayilan)
+        );
+
+        assertEquals(
+                rapor.raporOlustur(false),
+                Files.readString(ozet)
+        );
+
+        assertEquals(
+                rapor.raporOlustur(true),
+                Files.readString(detay)
+        );
+    }
+
+    @Test
+    void raporOkuOverloadingTesti() throws Exception {
+
+        Path yol = klasor.resolve("rapor.txt");
+
+        String icerik = "Araç hasar raporu\n"
+                + "Güncel maliyet: 2500 TL\n";
+
+        Files.writeString(yol, icerik);
+
+        assertEquals(
+                icerik,
+                AnalizRaporu.raporOku(yol)
+        );
+
+        assertEquals(
+                icerik,
+                AnalizRaporu.raporOku(yol.toFile())
+        );
+    }
+
+    @Test
+    void sonOtuzGunTarihAraligiTesti() {
+
+        LocalDate bugun = LocalDate.of(2026, 12, 27);
+
+        assertFalse(TarihAraci.sonOtuzGunIcindeMi(
+                LocalDate.of(2026, 11, 27), bugun
+        ));
+
+        assertTrue(TarihAraci.sonOtuzGunIcindeMi(
+                LocalDate.of(2026, 11, 28), bugun
+        ));
+
+        assertTrue(TarihAraci.sonOtuzGunIcindeMi(
+                LocalDate.of(2026, 12, 15), bugun
+        ));
+
+        assertTrue(TarihAraci.sonOtuzGunIcindeMi(
+                bugun, bugun
+        ));
+
+        assertFalse(TarihAraci.sonOtuzGunIcindeMi(
+                LocalDate.of(2026, 12, 28), bugun
+        ));
+    }
+
+    @Test
+    void rapordaSonOtuzGunHasarSayisiTesti() {
+
+        JsonDosya.Kayitlar kopya =
+                merkez.anlikGoruntuAl();
+
+        Arac arac = kopya.araclar().stream()
+                .filter(a -> a.getAracId() == ARAC_ID)
+                .findFirst()
+                .orElseThrow();
+
+        AnalizRaporu rapor = new AnalizRaporu(
+                arac,
+                kopya.hasarlar(),
+                kopya.ekspertizler()
+        );
+
+        assertTrue(rapor.ozet().contains(
+                "Son 30 takvim günündeki hasar sayısı: 1"
+        ));
+    }
+
 }

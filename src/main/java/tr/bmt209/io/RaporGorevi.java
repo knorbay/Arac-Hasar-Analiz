@@ -21,6 +21,7 @@ public final class RaporGorevi implements Runnable {
     private volatile boolean tamamlandi;
     private volatile Exception hata;
 
+    // Rapor görevinin kullanacağı kayıtları ve hedef dosyayı belirler.
     public RaporGorevi(Arac arac,
                        List<Hasar> hasarlar,
                        List<Ekspertiz> ekspertizler,
@@ -32,6 +33,7 @@ public final class RaporGorevi implements Runnable {
         this.hedef = Objects.requireNonNull(hedef);
     }
 
+    // Analiz raporunu oluşturur, kaydeder ve hata durumunu takip eder.
     @Override
     public void run() {
 
@@ -50,18 +52,22 @@ public final class RaporGorevi implements Runnable {
         }
     }
 
+    // Rapor görevinin tamamlanıp tamamlanmadığını döndürür.
     public boolean isTamamlandi() {
         return tamamlandi;
     }
 
+    // Rapor görevinin hatasız tamamlanıp tamamlanmadığını kontrol eder.
     public boolean isBasarili() {
         return tamamlandi && hata == null;
     }
 
+    // Rapor oluşturulurken meydana gelen hatayı döndürür.
     public Exception getHata() {
         return hata;
     }
 
+    // Raporun kaydedileceği dosya yolunu döndürür.
     public Path getHedef() {
         return hedef;
     }

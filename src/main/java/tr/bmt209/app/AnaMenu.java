@@ -12,6 +12,7 @@ public class AnaMenu {
     private final EkspertizMenusu ekspertizMenusu;
     private final RaporMenusu raporMenusu;
 
+    // Ana menüyü ve alt menüleri başlatır.
     public AnaMenu(Scanner scanner) {
         this.scanner = scanner;
         this.aracMenusu = new AracMenusu(scanner);

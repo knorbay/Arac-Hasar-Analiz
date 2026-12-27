@@ -15,6 +15,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.util.Scanner;
+import java.io.File;
 
 // Aracın maliyet ve ekspertiz bilgilerini raporlar.
 public final class AnalizRaporu
@@ -25,6 +29,7 @@ public final class AnalizRaporu
     private final String ozetMetni;
     private final String detayMetni;
 
+    // Verilen araç için maliyet, değer kaybı, hasar geçmişi ve ekspertiz bilgilerini birleştirir.
     public AnalizRaporu(Arac arac,
                         List<Hasar> hasarlar,
                         List<Ekspertiz> ekspertizler) {
@@ -49,6 +54,7 @@ public final class AnalizRaporu
 
         for (Hasar hasar : aracHasarlari) {
 
+            // Ödenmiş eski giderler raporda gösterilir ancak güncel onarım maliyetine eklenmez.
             if (hasar.isOdendi()) {
                 eskiMaliyet = eskiMaliyet.add(
                         hasar.toplamMaliyet()
@@ -112,6 +118,21 @@ public final class AnalizRaporu
                 .append("\n");
 
         ozet.append("\nDeğerleme sonuçları tahmin niteliğindedir.\n");
+
+        // Son 30 takvim günündeki hasar kayıtlarını sayar.
+        LocalDate bugun = LocalDate.now();
+
+        long sonOtuzGunHasarSayisi = hasarlar.stream()
+                .filter(h -> h.getAracId() == arac.getAracId())
+                .filter(h -> TarihAraci.sonOtuzGunIcindeMi(
+                        h.getTarih(), bugun
+                ))
+                .count();
+
+        ozet.append("\nSon 30 takvim günündeki hasar sayısı: ")
+                .append(sonOtuzGunHasarSayisi)
+                .append("\n");
+
         this.ozetMetni = ozet.toString();
 
         StringBuilder detay = new StringBuilder(ozetMetni);
@@ -199,30 +220,75 @@ public final class AnalizRaporu
         return detayli ? raporOlustur() : ozet();
     }
 
+    // Varsayılan raporu TXT dosyasına kaydeder.
     @Override
     public void kaydet(Path hedef) throws IOException {
 
-        Path yol = hedef.toAbsolutePath().normalize();
+        kaydet(hedef, raporOlustur());
+    }
 
-        Files.createDirectories(yol.getParent());
+    // Belirtilen rapor türünü TXT dosyasına kaydeder.
+    public void kaydet(Path hedef, boolean detayli)
+            throws IOException {
 
-        Files.writeString(
-                yol,
-                raporOlustur(),
-                StandardCharsets.UTF_8
-        );
+        kaydet(hedef, raporOlustur(detayli));
+    }
+
+    // Rapor metnini ortak dosya yazma mekanizmasıyla kaydeder.
+    private void kaydet(Path hedef, String metin)
+            throws IOException {
+
+        Path ustKlasor = hedef.toAbsolutePath().getParent();
+
+        if (ustKlasor != null) {
+            Files.createDirectories(ustKlasor);
+        }
+
+        try (BufferedWriter yazici = new BufferedWriter(
+                new FileWriter(
+                        hedef.toFile(),
+                        StandardCharsets.UTF_8
+                )
+        )) {
+            yazici.write(metin);
+        }
     }
 
     private static String tutar(BigDecimal deger) {
         return deger.toPlainString() + " TL";
     }
 
-    // Daha önce kaydedilen raporu dosyadan okur.
+    // Path türündeki dosya yolundan rapor okur.
     public static String raporOku(Path kaynak)
             throws IOException {
 
-        return Files.readString(
-                kaynak, StandardCharsets.UTF_8
-        );
+        return raporOku(kaynak.toFile());
     }
+
+    // File türündeki dosyadan rapor okur.
+    public static String raporOku(File kaynak)
+            throws IOException {
+
+        StringBuilder metin = new StringBuilder();
+
+        try (Scanner scanner = new Scanner(
+                kaynak,
+                StandardCharsets.UTF_8
+        )) {
+
+            // Rapor okunurken orijinal satır sonlarının korunmasını sağlar.
+            scanner.useDelimiter("(?<=\\n)");
+
+            while (scanner.hasNext()) {
+                metin.append(scanner.next());
+            }
+
+            if (scanner.ioException() != null) {
+                throw scanner.ioException();
+            }
+        }
+
+        return metin.toString();
+    }
+
 }

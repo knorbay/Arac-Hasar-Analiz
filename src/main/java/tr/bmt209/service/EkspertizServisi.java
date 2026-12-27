@@ -7,6 +7,7 @@ import tr.bmt209.exception.KayitBulunamadiException;
 import java.util.List;
 import java.util.Comparator;
 
+// Araçlara ait ekspertiz kayıtlarının yönetimini sağlar.
 public class EkspertizServisi {
 
     private final KayitMerkezi merkez =
@@ -18,6 +19,7 @@ public class EkspertizServisi {
         merkez.ekspertizEkle(ekspertiz);
     }
 
+    // Bulunamayan ekspertiz kayıtları için checked exception fırlatır.
     public Ekspertiz ekspertizAra(long kayitId)
             throws KayitBulunamadiException {
 

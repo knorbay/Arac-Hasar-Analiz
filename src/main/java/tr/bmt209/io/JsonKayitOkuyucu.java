@@ -8,8 +8,10 @@ import tr.bmt209.model.hasar.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+// JSON verilerinden doğrulanmış model nesneleri oluşturur.
 final class JsonKayitOkuyucu {
 
+    // Yardımcı sınıfın örneklenmesini engeller.
     private JsonKayitOkuyucu() {
     }
 
@@ -122,6 +124,7 @@ final class JsonKayitOkuyucu {
         return hasar;
     }
 
+    // JSON verilerinden ekspertiz kaydını oluşturur.
     static Ekspertiz ekspertizOku(JsonObject j) {
 
         return new Ekspertiz(
@@ -146,6 +149,7 @@ final class JsonKayitOkuyucu {
         return j.getAsJsonPrimitive(ad);
     }
 
+    // JSON alanındaki metin değerini doğrular ve döndürür.
     private static String metin(JsonObject j, String ad) {
         JsonPrimitive deger = alan(j, ad);
 
@@ -158,6 +162,7 @@ final class JsonKayitOkuyucu {
         return deger.getAsString();
     }
 
+    // Sayısal JSON değerini BigDecimal olarak döndürür.
     private static BigDecimal para(JsonObject j, String ad) {
         JsonPrimitive deger = alan(j, ad);
 
@@ -170,18 +175,22 @@ final class JsonKayitOkuyucu {
         return deger.getAsBigDecimal();
     }
 
+    // Kimlik değerini kayıpsız biçimde long türüne dönüştürür.
     private static long id(JsonObject j, String ad) {
         return para(j, ad).longValueExact();
     }
 
+    // Sayısal değeri kayıpsız biçimde int türüne dönüştürür.
     private static int tamSayi(JsonObject j, String ad) {
         return para(j, ad).intValueExact();
     }
 
+    // Sayısal değeri double türüne dönüştürür.
     private static double ondalik(JsonObject j, String ad) {
         return para(j, ad).doubleValue();
     }
 
+    // JSON alanındaki boolean değeri doğrular ve döndürür.
     private static boolean mantik(JsonObject j, String ad) {
         JsonPrimitive deger = alan(j, ad);
 

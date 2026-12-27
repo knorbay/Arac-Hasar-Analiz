@@ -48,6 +48,7 @@ public abstract class Hasar implements MaliyetHesaplanabilir {
     //Ekspertiz uyarısının gerekçesini belirler.
     public abstract String riskNotu();
 
+    //get ve set metotları
     public long getKayitId() {
         return kayitId;
     }
@@ -68,6 +69,7 @@ public abstract class Hasar implements MaliyetHesaplanabilir {
         return durum;
     }
 
+    // Boş parça adlarını reddeder ve gereksiz boşlukları temizler.
     public final void setParca(String parca) {
         if (parca == null || parca.isBlank()) {
             throw new IllegalArgumentException(
@@ -78,6 +80,7 @@ public abstract class Hasar implements MaliyetHesaplanabilir {
         this.parca = parca.strip();
     }
 
+    // Gelecekteki veya geçersiz hasar tarihlerini reddeder.
     public final void setTarih(LocalDate tarih) {
         if (tarih == null || tarih.isAfter(LocalDate.now())) {
             throw new IllegalArgumentException(
@@ -88,6 +91,7 @@ public abstract class Hasar implements MaliyetHesaplanabilir {
         this.tarih = tarih;
     }
 
+    // Parça durumunun null olmasını engeller.
     public final void setDurum(ParcaDurumu durum) {
         this.durum = Objects.requireNonNull(
                 durum, "Durum gerekli."

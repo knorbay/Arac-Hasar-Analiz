@@ -18,10 +18,12 @@ public class HasarMenusu {
     private final HasarServisi servis = new HasarServisi();
     private final KayitMerkezi merkez = KayitMerkezi.getInstance();
 
+    // Hasar menüsünün giriş aracını başlatır.
     public HasarMenusu(Scanner scanner) {
         this.giris = new GirisAraci(scanner);
     }
 
+    // Hasar menüsünü ve kullanıcı seçimlerini yönetir.
     public void hasarIslemleri() {
         System.out.println("1. Yeni hasar kaydı");
         System.out.println("2. Hasar geçmişini görüntüle");

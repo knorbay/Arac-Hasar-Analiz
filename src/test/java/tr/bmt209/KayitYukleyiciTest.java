@@ -98,6 +98,7 @@ class KayitYukleyiciTest {
         }
     }
 
+    // Bozuk JSON yüklenmeye çalışıldığında mevcut kayıtların korunmasını doğrular.
     @Test
     void bozukDosyaYuklemeTesti() throws IOException {
 

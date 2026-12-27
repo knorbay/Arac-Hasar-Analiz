@@ -17,10 +17,12 @@ public class EkspertizMenusu {
     private final EkspertizServisi servis = new EkspertizServisi();
     private final KayitMerkezi merkez = KayitMerkezi.getInstance();
 
+    // Ekspertiz menüsünün giriş aracını başlatır.
     public EkspertizMenusu(Scanner scanner) {
         this.giris = new GirisAraci(scanner);
     }
 
+    // Ekspertiz menüsündeki kullanıcı seçimlerini yönetir.
     public void ekspertizIslemleri() {
 
         System.out.println("1. Ekspertiz oluştur / güncelle");

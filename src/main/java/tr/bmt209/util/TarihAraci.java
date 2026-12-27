@@ -7,6 +7,7 @@ import java.time.format.ResolverStyle;
 // Ortak tarih işlemleri.
 public final class TarihAraci {
 
+    // 31 Şubat gibi takvimde bulunmayan tarihlerin kabul edilmesini engeller.
     private static final DateTimeFormatter FORMAT =
             DateTimeFormatter.ofPattern("dd.MM.uuuu")
                     .withResolverStyle(ResolverStyle.STRICT);
@@ -40,4 +41,17 @@ public final class TarihAraci {
     public static LocalDate gunCikar(LocalDate tarih, long gun) {
         return tarih.minusDays(gun);
     }
+
+    // Tarihin bugün dahil son 30 takvim günü içinde olup olmadığını kontrol eder.
+    public static boolean sonOtuzGunIcindeMi(
+            LocalDate tarih, LocalDate bugun) {
+
+        LocalDate baslangic = gunCikar(bugun, 29);
+
+        LocalDate bitis = gunEkle(bugun, 1);
+
+        return !tarih.isBefore(baslangic)
+                && tarih.isBefore(bitis);
+    }
+
 }
