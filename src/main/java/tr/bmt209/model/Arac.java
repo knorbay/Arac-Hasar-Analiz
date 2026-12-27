@@ -5,7 +5,7 @@ import tr.bmt209.exception.GecersizAracException;
 
 
 public abstract class Arac implements Comparable<Arac> {
-    //Tüm sınıfların atasınıfı olacak
+    //Otomobil ve suv araçlarının  sınıflarının atasınıfı olarak tanımlandı
     private final long aracId;
     private String marka;
     private String model;

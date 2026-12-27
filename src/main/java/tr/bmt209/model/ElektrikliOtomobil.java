@@ -2,6 +2,8 @@ package tr.bmt209.model;
 import java.math.BigDecimal;
 import tr.bmt209.exception.GecersizAracException;
 public class ElektrikliOtomobil extends Otomobil{
+    //Fosil yakıt kullanmayan elektrikli motor kullanan araçlar için oluşturulan sınıftır
+    //batarya sağlığı,kapasitesi ; enerji tüketimi ve hızlı şarj desteği parametreleriyle ayrışır
     private double bataryaKapasitesi;
     private double bataryaSagligi;
     private double enerjiTuketimi;

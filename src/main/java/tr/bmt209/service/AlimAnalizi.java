@@ -2,7 +2,8 @@ package tr.bmt209.service;
 import java.math.BigDecimal;
 import java.util.Objects;
 import tr.bmt209.exception.KayitBulunamadiException;
-
+//Degerleme servisinden gelen bilgilerle aracın risk,
+//ekonomik farkı ve toplam alım maaliyetini hesaplar
 public final class AlimAnalizi {
     private final DegerlemeServisi degerleme;
     private final BigDecimal istenilenFiyat;

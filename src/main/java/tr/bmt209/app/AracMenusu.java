@@ -9,7 +9,8 @@ import tr.bmt209.service.DegerlemeServisi;
 import tr.bmt209.service.AlimAnalizi;
 import tr.bmt209.service.HasarServisi;
 import tr.bmt209.exception.KayitBulunamadiException;
-
+//Konsol üzerinden araç kayıt ve listeleme işlemlerini yönetir
+//Degerleme servisi, alım analizi ve araçları karşılaştırma sonuçlarını gösterir
 public class AracMenusu {
     private final Scanner scanner;
     private final KayitMerkezi merkez;
@@ -52,14 +53,14 @@ public class AracMenusu {
         for(int i = 0; i < turler.length; i++){
             System.out.println((i+1)+"-"+turler[i]);
         }
-        int secim = tamSayiOku("Araç türü: " );
+        byte secim = Byte.parseByte(oku("Araç türü: " ));
         if(secim<1||secim>turler.length){
             throw new GecersizAracException("Geçersiz araç türü");
         }
         AracTuru tur = turler[secim-1];
         String marka = oku("Marka: ");
         String model = oku("Model: ");
-        int yil = tamSayiOku("Model yılı: ");
+        short yil = Short.parseShort(oku("Model yılı: "));
         int km = tamSayiOku("Kilometre: ");
         BigDecimal fiyat = new BigDecimal(oku("Fiyat: ").replace(",","."));
         if(tur==AracTuru.SUV_ARAZI){
@@ -101,11 +102,14 @@ public class AracMenusu {
     }
     private boolean evetMi(String mesaj){
         String cevap = oku(mesaj);
-        if(cevap.equalsIgnoreCase("E")){
-            return true;
-        }
-        if(cevap.equalsIgnoreCase("H")){
-            return false;
+        if(cevap.length() == 1) {
+            char secim = Character.toUpperCase(cevap.charAt(0));
+            if (secim == 'E') {
+                return true;
+            }
+            if (secim == 'H') {
+                return false;
+            }
         }
         throw new IllegalArgumentException("E veya H giriniz.");
     }
@@ -181,7 +185,9 @@ public class AracMenusu {
 
 
     public void aracListele(){
-        List<Arac> araclar = KoleksiyonUtil.listeKopyala(merkez.araclariListele());
+        //Aynı ID'ye sahip araçların tekrarlanmasını önler
+        Set<Arac> benzersizAraclar = new HashSet<>(merkez.araclariListele());
+        List<Arac> araclar = new ArrayList<>(benzersizAraclar);
         if (araclar.isEmpty()){
             System.out.println("Kayıtlı araç bulunamadı.");
             return;
@@ -277,6 +283,12 @@ public class AracMenusu {
         paraYazdir("Değer kaybı: ",degerleme.degerKaybi());
         paraYazdir("Düzeltilmiş değer: ",degerleme.duzeltilmisDeger());
         paraYazdir("Onarım maliyeti: ",hasarServisi.guncelMaliyet(arac.getAracId()));
+        int yas = java.time.Year.now().getValue() - arac.getModelYili();
+        float yillikOrtalamaKilometre = (float) arac.getKilometre() / Math.max(1,yas);
+        System.out.printf("Tahmini yıllık ortalama km: %.1f%n",yillikOrtalamaKilometre);
+        int binKm = arac.getKilometre()/1000;
+        int kalanKm = arac.getKilometre() % 1000;
+        System.out.println("Kilometre: "+ binKm +" bin " + kalanKm + " km");
     }
 }
 
