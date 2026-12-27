@@ -63,6 +63,7 @@ public class GirisAraci {
         }
     }
 
+    // Ondalık sayı girişlerinde virgül ve nokta kullanımını destekler.
     public BigDecimal ondalikOku(String mesaj) {
         while (true) {
             try {
@@ -82,6 +83,7 @@ public class GirisAraci {
         }
     }
 
+    // Hasar ve ekspertiz kayıtlarında gelecekteki tarihlerin kullanılmasını engeller.
     public LocalDate tarihOku(String mesaj) {
         while (true) {
             try {

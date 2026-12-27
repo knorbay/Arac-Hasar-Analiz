@@ -224,6 +224,7 @@ class JsonDosyaTest {
         assertEquals(eskiIcerik, Files.readString(yol));
     }
 
+    // JSON üzerinden geri yüklenen nesnelerin alt sınıf türlerini koruduğunu doğrular.
     @Test
     void tumAltTurleriGeriYuklemeTesti() throws IOException {
 

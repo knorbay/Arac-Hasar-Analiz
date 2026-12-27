@@ -165,6 +165,7 @@ public class EkspertizPaneli extends JPanel {
                     sonucAlani.getText()
             );
 
+            // Mevcut ekspertiz kaydını çoğaltmadan aynı kayıt kimliği üzerinden günceller.
             if (eski == null) {
 
                 servis.ekspertizEkle(yeni);

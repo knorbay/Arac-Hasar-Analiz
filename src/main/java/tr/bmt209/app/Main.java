@@ -15,6 +15,7 @@ import java.io.IOException;
 // Programın başlangıç noktası.
 public class Main {
 
+    // Uygulamayı başlatır ve yaşam döngüsünü yönetir.
     public static void main(String[] args) {
 
         boolean gui = args.length > 0

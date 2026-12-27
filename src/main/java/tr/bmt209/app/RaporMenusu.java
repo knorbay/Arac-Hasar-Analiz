@@ -11,6 +11,7 @@ import tr.bmt209.exception.KayitBulunamadiException;
 import java.util.Scanner;
 import java.nio.file.Path;
 import java.io.IOException;
+import java.io.File;
 
 // Konsoldaki rapor işlemlerini yönetir.
 public class RaporMenusu {
@@ -20,10 +21,12 @@ public class RaporMenusu {
     private final KayitMerkezi merkez =
             KayitMerkezi.getInstance();
 
+    // Rapor menüsünün giriş aracını başlatır.
     public RaporMenusu(Scanner scanner) {
         this.giris = new GirisAraci(scanner);
     }
 
+    // Rapor menüsündeki işlemleri yönetir.
     public void raporIslemleri() {
 
         System.out.println("1. Rapor oluştur ve görüntüle");
@@ -77,6 +80,7 @@ public class RaporMenusu {
                 );
     }
 
+    // Güncel kayıtların derin kopyasından analiz raporu oluşturur.
     private AnalizRaporu raporHazirla(long aracId)
             throws KayitBulunamadiException {
 
@@ -92,6 +96,7 @@ public class RaporMenusu {
         );
     }
 
+    // Seçilen raporu konsolda görüntüler.
     private void raporGoster()
             throws KayitBulunamadiException {
 
@@ -108,6 +113,7 @@ public class RaporMenusu {
         );
     }
 
+    // Rapor oluşturma ve kaydetme görevini ayrı thread'de çalıştırır.
     private void raporKaydet()
             throws KayitBulunamadiException, IOException {
 
@@ -177,6 +183,7 @@ public class RaporMenusu {
         }
     }
 
+    // Kaydedilmiş TXT raporunu okuyarak ekrana yazdırır.
     private void kayitliRaporAc() throws IOException {
 
         long aracId = giris.idOku("Araç ID: ");
@@ -188,10 +195,12 @@ public class RaporMenusu {
         System.out.println(metin);
     }
 
+    // Platform bağımsız göreli rapor dosyası yolu oluşturur.
     private Path raporYolu(long aracId) {
 
         return Path.of(
-                "reports", "rapor-" + aracId + ".txt"
+                "reports" + File.separator
+                        + "rapor-" + aracId + ".txt"
         );
     }
 }

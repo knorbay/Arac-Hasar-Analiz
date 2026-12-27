@@ -109,6 +109,7 @@ public class YapisalHasar extends Hasar {
         return onarimMalzemeTutari;
     }
 
+    // Yapısal hasarlarda işçilik maliyetine ölçüm bedeli de dahil edilir.
     public BigDecimal iscilikTutari() {
         return iscilikSaati
                 .multiply(saatlikIscilikUcreti)

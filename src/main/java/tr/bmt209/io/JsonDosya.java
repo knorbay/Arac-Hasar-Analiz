@@ -21,16 +21,19 @@ import com.google.gson.stream.JsonToken;
 import java.util.HashSet;
 import java.util.Set;
 
+// JSON kayıtlarının okunmasını, doğrulanmasını ve güvenli biçimde saklanmasını yönetir.
 public class JsonDosya {
 
     private final Path dosyaYolu;
     private final Gson gson;
 
+    // Araç, hasar ve ekspertiz listelerini bir arada tutar.
     public record Kayitlar(
             List<Arac> araclar,
             List<Hasar> hasarlar,
             List<Ekspertiz> ekspertizler
     ) {
+        // Kayıt listelerinin değiştirilemez kopyalarını oluşturur.
         public Kayitlar {
             araclar = List.copyOf(araclar);
             hasarlar = List.copyOf(hasarlar);
@@ -38,6 +41,7 @@ public class JsonDosya {
         }
     }
 
+    // Dosya yolunu ve Gson yapılandırmasını başlatır.
     public JsonDosya(Path dosyaYolu) {
         this.dosyaYolu = Objects.requireNonNull(dosyaYolu)
                 .toAbsolutePath().normalize();

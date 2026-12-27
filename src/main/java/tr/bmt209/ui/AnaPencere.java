@@ -72,6 +72,7 @@ public class AnaPencere extends JFrame {
 
         kaydetButonu.addActionListener(e -> kaydet(false));
 
+        // Sekmeler arasında geçiş yapılırken güncel kayıtların gösterilmesini sağlar.
         sekmeler.addChangeListener(e -> {
 
             if (sekmeler.getSelectedComponent() == hasarPaneli) {
@@ -138,6 +139,7 @@ public class AnaPencere extends JFrame {
         SwingWorker<Void, Void> worker =
                 new SwingWorker<>() {
 
+                    // Son kayıt işleminden önce otomatik kayıt thread'inin tamamen durmasını bekler.
                     @Override
                     protected Void doInBackground() throws Exception {
 
@@ -224,6 +226,7 @@ public class AnaPencere extends JFrame {
         worker.execute();
     }
 
+    // Kayıt başarısız olduğunda veri kaybını önlemek için pencereyi açık tutar.
     private void kayitHatasi(Throwable hata,
                              boolean kapanis) {
 

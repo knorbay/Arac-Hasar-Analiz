@@ -11,9 +11,11 @@ import java.io.IOException;
 // Program açılırken JSON kayıtlarını merkezi depoya aktarır.
 public final class KayitYukleyici {
 
+    // Yardımcı sınıfın örneklenmesini engeller.
     private KayitYukleyici() {
     }
 
+    // JSON kayıtlarını ortak kilit altında merkezi depoya aktarır.
     public static void yukle(JsonDosya jsonDosya)
             throws IOException, KayitBulunamadiException {
 

@@ -11,6 +11,7 @@ import tr.bmt209.repository.KayitMerkezi;
 import tr.bmt209.exception.KayitBulunamadiException;
 import java.math.BigDecimal;
 
+// Hasar geçmişini araç bazında gruplandırır ve güncel onarım maliyetini hesaplar.
 public class HasarServisi {
 
     private final KayitMerkezi merkez = KayitMerkezi.getInstance();
