@@ -3,8 +3,8 @@ package tr.bmt209.app;
 import tr.bmt209.model.Arac;
 import tr.bmt209.repository.KayitMerkezi;
 import tr.bmt209.service.AnalizRaporu;
-import tr.bmt209.service.HasarServisi;
-import tr.bmt209.service.Raporlanabilir;
+import tr.bmt209.io.JsonDosya;
+import tr.bmt209.io.RaporGorevi;
 import tr.bmt209.util.GirisAraci;
 import tr.bmt209.exception.KayitBulunamadiException;
 
@@ -19,9 +19,6 @@ public class RaporMenusu {
 
     private final KayitMerkezi merkez =
             KayitMerkezi.getInstance();
-
-    private final HasarServisi hasarServisi =
-            new HasarServisi();
 
     public RaporMenusu(Scanner scanner) {
         this.giris = new GirisAraci(scanner);
@@ -39,6 +36,7 @@ public class RaporMenusu {
         );
 
         try {
+
             switch (secim) {
                 case 1 -> raporGoster();
                 case 2 -> raporKaydet();
@@ -49,34 +47,48 @@ public class RaporMenusu {
             }
 
         } catch (KayitBulunamadiException e) {
+
             System.out.println(e.getMessage());
 
         } catch (IOException e) {
+
             System.out.println(
                     "Dosya işleminde hata: " + e.getMessage()
             );
 
         } catch (IllegalArgumentException e) {
+
             System.out.println(e.getMessage());
         }
     }
 
-    // Seçilen araca ait raporu hazırlar.
+    // Derin kopyadaki aracı ID üzerinden bulur.
+    private Arac aracBul(JsonDosya.Kayitlar kayitlar,
+                         long aracId)
+            throws KayitBulunamadiException {
+
+        return kayitlar.araclar().stream()
+                .filter(a -> a.getAracId() == aracId)
+                .findFirst()
+                .orElseThrow(() ->
+                        new KayitBulunamadiException(
+                                "Araç bulunamadı."
+                        )
+                );
+    }
+
     private AnalizRaporu raporHazirla(long aracId)
             throws KayitBulunamadiException {
 
-        Arac arac = merkez.aracAra(aracId);
+        JsonDosya.Kayitlar kayitlar =
+                merkez.anlikGoruntuAl();
 
-        if (arac == null) {
-            throw new KayitBulunamadiException(
-                    "Araç bulunamadı."
-            );
-        }
+        Arac arac = aracBul(kayitlar, aracId);
 
         return new AnalizRaporu(
                 arac,
-                hasarServisi.hasarGecmisi(aracId),
-                merkez.ekspertizleriListele()
+                kayitlar.hasarlar(),
+                kayitlar.ekspertizler()
         );
     }
 
@@ -101,15 +113,68 @@ public class RaporMenusu {
 
         long aracId = giris.idOku("Araç ID: ");
 
-        Raporlanabilir rapor = raporHazirla(aracId);
+        JsonDosya.Kayitlar kayitlar =
+                merkez.anlikGoruntuAl();
+
+        Arac arac = aracBul(kayitlar, aracId);
 
         Path hedef = raporYolu(aracId);
 
-        rapor.kaydet(hedef);
+        RaporGorevi gorev = new RaporGorevi(
+                arac,
+                kayitlar.hasarlar(),
+                kayitlar.ekspertizler(),
+                hedef
+        );
+
+        Thread raporThread = new Thread(
+                gorev, "Rapor-Thread-" + aracId
+        );
+
+        System.out.println("Rapor hazırlanıyor...");
+
+        raporThread.start();
+
+        raporThreadBekle(raporThread);
+
+        if (!gorev.isBasarili()) {
+
+            throw new IOException(
+                    "Rapor kaydedilemedi.",
+                    gorev.getHata()
+            );
+        }
 
         System.out.println(
-                "Rapor kaydedildi: " + hedef.toAbsolutePath()
+                "Rapor kaydedildi: "
+                        + hedef.toAbsolutePath()
         );
+    }
+
+    // Rapor bitmeden konsolun devam etmesini önler.
+    private void raporThreadBekle(Thread thread) {
+
+        boolean kesildi = false;
+
+        try {
+
+            while (true) {
+
+                try {
+                    thread.join();
+                    break;
+
+                } catch (InterruptedException e) {
+                    kesildi = true;
+                }
+            }
+
+        } finally {
+
+            if (kesildi) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
     private void kayitliRaporAc() throws IOException {
@@ -124,6 +189,7 @@ public class RaporMenusu {
     }
 
     private Path raporYolu(long aracId) {
+
         return Path.of(
                 "reports", "rapor-" + aracId + ".txt"
         );
