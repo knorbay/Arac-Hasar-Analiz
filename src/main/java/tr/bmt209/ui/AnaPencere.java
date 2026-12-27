@@ -26,6 +26,9 @@ public class AnaPencere extends JFrame {
     private final EkspertizPaneli ekspertizPaneli =
             new EkspertizPaneli();
 
+    private final SonucPaneli sonucPaneli =
+            new SonucPaneli();
+
     private final JTabbedPane sekmeler =
             new JTabbedPane();
 
@@ -50,6 +53,7 @@ public class AnaPencere extends JFrame {
         sekmeler.addTab("Araç İşlemleri", aracPaneli);
         sekmeler.addTab("Hasar İşlemleri", hasarPaneli);
         sekmeler.addTab("Ekspertiz", ekspertizPaneli);
+        sekmeler.addTab("Analiz ve Sonuçlar", sonucPaneli);
 
         add(sekmeler, BorderLayout.CENTER);
 
@@ -76,6 +80,10 @@ public class AnaPencere extends JFrame {
             } else if (sekmeler.getSelectedComponent()
                     == ekspertizPaneli) {
                 ekspertizPaneli.yenile();
+
+            } else if (sekmeler.getSelectedComponent()
+                    == sonucPaneli) {
+                sonucPaneli.yenile();
             }
         });
 
