@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+//Farklı tür kayıtların saklayan generic depo sınıfıdır
+//Kayıt ekleme ,arama , güncelleme , silme ve listeleme işlemlerini yönetmekten sorumludur
 public class KayitDeposu <T>{
     private final Map<Long,T> kayitlar= new HashMap<>();
     public synchronized void ekle(long id,T kayit){

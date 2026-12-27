@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import tr.bmt209.exception.GecersizAracException;
 import java.util.Set;
 public class IctenYanmaliOtomobil extends Otomobil{
+    //İçten yanmalı motora sahip arabalar için oluşturulan sınıftır
+    //motor hacmi,gücü ve de yakıt tipi ve tüketimi parametreleri özelinde ayrışır
     private int motorHacmi;
     private int motorGucu;
     private double yakitTuketimi;

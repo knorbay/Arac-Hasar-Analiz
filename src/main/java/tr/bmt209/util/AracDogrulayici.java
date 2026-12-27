@@ -4,8 +4,12 @@ import tr.bmt209.exception.GecersizAracException;
 import tr.bmt209.model.*;
 import java.time.Year;
 import java.util.Set;
+//Araçların bilgilerinin kurallara göre doğru olup olmadığını kontrol eder
+//Geçersiz değerlerin kayıtlara eklenmesini önler
 public final class AracDogrulayici {
-    private static final Set<String> YAKIT_TIPLERI = Set.of("Benzin", "Dizel", "LPG");
+    private static final Set<String> YAKIT_TIPLERI ;
+    //Geçerli yakıt tiplerini sınıf yüklenirken hazırlar
+    static {YAKIT_TIPLERI=Set.of("Benzin", "Dizel", "LPG");}
 
     private AracDogrulayici() {
     }

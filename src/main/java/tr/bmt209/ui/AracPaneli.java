@@ -8,6 +8,9 @@ import java.awt.*;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
+
+//Swing arayüzü üzerinden araç ekleme ve güncelleme işlemlerini
+// yapar. Seçilen araç türüne göre giriş panellerini dinamik oluşturur
 public class AracPaneli extends JPanel {
     private final KayitMerkezi merkez = KayitMerkezi.getInstance();
     private final JComboBox<AracTuru> turSecimi =  new JComboBox<>(AracTuru.values());

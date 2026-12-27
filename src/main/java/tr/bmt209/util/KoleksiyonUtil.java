@@ -2,6 +2,9 @@ package tr.bmt209.util;
 import tr.bmt209.model.Arac;
 import java.util.ArrayList;
 import java.util.List;
+
+//Koleksiyonları filtreleme , kopyalama ve listeleme işlemlerini sağlar
+//Generic metotlar sayesinde farklı veri tipleriyle çalışabilir
 public final class KoleksiyonUtil {
     private KoleksiyonUtil() {}
     public static <T extends Arac> List<T> tureGoreFiltrele(

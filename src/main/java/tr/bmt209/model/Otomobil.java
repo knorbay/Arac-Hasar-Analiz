@@ -3,6 +3,8 @@ import tr.bmt209.exception.GecersizAracException;
 
 import java.math.BigDecimal;
 public abstract class Otomobil extends Arac {
+    //Otomobillerin elektrikli ve ictenyanmali olarak iki farklı dalının
+    //özelliklerini tanımlayan soyut sınıftır.
     private int kapiSayisi;
     private int koltukSayisi;
     private String kasaTipi;

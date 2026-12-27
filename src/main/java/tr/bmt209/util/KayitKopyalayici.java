@@ -2,11 +2,13 @@ package tr.bmt209.util;
 
 import tr.bmt209.model.*;
 import tr.bmt209.model.hasar.*;
-
+//Araç,hasar ve ekspertiz nesnelerinin kopyalarını oluşturur
+//Kayıt işlemlerinin mevcut nesneden bağımsız olmasını sağlar
 public final class KayitKopyalayici {
     private KayitKopyalayici() {}
 
     public static Arac aracKopyala(Arac arac) {
+        //Araç türünü ve bilgilerini koruyarak bağımsız bir nesnesini oluşturur
         return switch (arac) {
             case IctenYanmaliOtomobil a -> new IctenYanmaliOtomobil(
                     a.getAracId(), a.getMarka(), a.getModel(), a.getModelYili(),
@@ -29,6 +31,7 @@ public final class KayitKopyalayici {
         };
     }
         public static Hasar hasarKopyala(Hasar hasar){
+        //Hasar türünü bilgilerini koruyarak kopyalar
             Hasar kopya = switch (hasar)
             {
                 case BoyaHasari h -> new BoyaHasari(h.getKayitId(),
@@ -54,6 +57,7 @@ public final class KayitKopyalayici {
             return kopya;
         }
         public static Ekspertiz ekspertizKopyala(Ekspertiz e){
+        //Adı üstünde ekspertizin bağımsız bir kopyasını oluşturur
         return new Ekspertiz(e.getKayitId(),e.getAracId(),
                 e.getTarih(),e.getUzmanAdi(),e.getSonuc());
         }

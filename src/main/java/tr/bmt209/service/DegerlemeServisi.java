@@ -7,7 +7,8 @@ import java.math.RoundingMode;
 import java.time.Year;
 import java.util.List;
 import java.util.Objects;
-
+//Aracın bilgilerini alıp değer değişimi olup olmadığını hesaplar ve değer değişimi varsa
+//Bununda kaybını hesaplar sonrasında en son değerini verir yine tahmini olarak
 public final class DegerlemeServisi implements Degerlenebilir {
     private static final BigDecimal AZAMI_ORAN=BigDecimal.ONE;
     private static final BigDecimal GECMIS_KATSAYISI=new BigDecimal("0.005");
@@ -23,6 +24,7 @@ public final class DegerlemeServisi implements Degerlenebilir {
         return arac.getPiyasaDegeri();
     }
     public BigDecimal kayipOrani(){
+        //aracın yaşı,kilometresi ve hasarlarına göre kayıp oranı hesaplar
         BigDecimal toplam = BigDecimal.ZERO;
         for (Hasar hasar : hasarlar) {
             toplam = toplam.add(hasarOrani(hasar));
@@ -73,15 +75,18 @@ public final class DegerlemeServisi implements Degerlenebilir {
     }
     @Override
     public BigDecimal degerKaybi(){
+        //Hesaplanan kayıp oranını para ile göstermek için dönüştürür
         return piyasaDegeri().multiply(
                 kayipOrani()).setScale(2, RoundingMode.HALF_UP);
     }
     @Override
     public BigDecimal duzeltilmisDeger(){
+        //Deger kaybını piyasa değerinden çıkarır
         return piyasaDegeri().subtract(
                 degerKaybi()).setScale(2, RoundingMode.HALF_UP);
     }
     public boolean yapisalHasarVarMi(){
+        //aracın yapısal hasarı var mı onu kontrol eder
         return hasarlar.stream().anyMatch(
                 h -> h.tur() == tr.bmt209.model.hasar.HasarTuru.YAPISAL);
     }

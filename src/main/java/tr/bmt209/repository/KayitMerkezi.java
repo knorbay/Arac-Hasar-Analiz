@@ -8,7 +8,10 @@ import tr.bmt209.exception.KayitBulunamadiException;
 import tr.bmt209.model.Ekspertiz;
 import tr.bmt209.io.JsonDosya;
 import tr.bmt209.util.KayitKopyalayici;
-
+/*
+Araç , hasar ve ekspertiz kayıtlarını merkezi olarak yönetir.
+Singleton nedeniyle tek bir kayıt merkezi sağlar
+*/
 public final class KayitMerkezi {
     private static final KayitMerkezi INSTANCE = new KayitMerkezi();
     private final KayitDeposu<Arac>aracDeposu;
@@ -192,6 +195,10 @@ public final class KayitMerkezi {
             );
         }
     }
+    /*
+    Kayıtlarıb ortak bir alanda bağımsız kopyalarını oluşturur
+    Otomatik kayıt anında veri tutarlılığını sağlar
+    */
     public synchronized JsonDosya.Kayitlar anlikGoruntuAl() {
         return new  JsonDosya.Kayitlar(araclariListele().stream().map(KayitKopyalayici::aracKopyala)
                 .toList() , hasarlariListele().stream().map(KayitKopyalayici::hasarKopyala).

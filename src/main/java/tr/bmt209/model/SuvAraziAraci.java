@@ -3,6 +3,9 @@ import java.math.BigDecimal;
 import tr.bmt209.exception.GecersizAracException;
 import java.util.Set;
 public class SuvAraziAraci extends Arac {
+    //SUV ve arazi araçları için oluşturulmuştur 4x4 olup olmadığı ,yerden yüksekliği,bagaj
+    // hacmi parametreleri ile ayrışır.
+    //Özellikle elektrikliSUV diye oluşturulmadı ama yakıt tipinde elektrikli seçeneği de var.
     private boolean dortCeker;
     private double yerdenYukseklik;
     private double bagajHacmi;
