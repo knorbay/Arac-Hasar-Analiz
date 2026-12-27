@@ -110,6 +110,7 @@ public class YapisalHasar extends Hasar {
     }
 
     // Yapısal hasarlarda işçilik maliyetine ölçüm bedeli de dahil edilir.
+    @Override
     public BigDecimal iscilikTutari() {
         return iscilikSaati
                 .multiply(saatlikIscilikUcreti)
